@@ -35,7 +35,6 @@
     .gerai-strip-sub { font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .btn-switch-gerai { background: #fff; color: var(--primary); border: none; border-radius: 7px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
-    /* STICKY 4-TABS NAVIGATION */
     .nav-tabs { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 96px; z-index: 40; overflow-x: auto; scrollbar-width: none; }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .nav-btn { flex: 1; min-width: 76px; padding: 11px 4px; border: none; background: none; font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; line-height: 1.25; }
@@ -65,11 +64,9 @@
     .type-pill.active-stock { border-color: var(--success); background: #ecfdf5; color: #065f46; }
     .type-pill.active-warn { border-color: var(--warning); background: #fffbeb; color: #92400e; }
 
-    /* HORIZONTAL SCROLL PILL ROW (NO WRAPPING, SMOOTH SWIPE) */
     .pill-scroll-row { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
     .pill-scroll-row::-webkit-scrollbar { height: 4px; }
     .pill-scroll-row::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .opt-pill { padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--border); background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: 0.12s; }
     .opt-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .opt-pill.active-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -95,13 +92,11 @@
     .item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .quick-add-row { display: flex; gap: 4px; margin-top: 5px; }
     .btn-qadd { padding: 3px 7px; font-size: 10px; font-weight: 800; border-radius: 5px; border: 1px solid #bfdbfe; background: #eff6ff; color: var(--primary); cursor: pointer; }
-    .stok-ref { display: inline-block; background: #fef3c7; color: #92400e; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-top: 3px; }
     .qty-control { display: flex; align-items: center; gap: 5px; }
     .btn-step { width: 34px; height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: #f8fafc; font-size: 18px; font-weight: 800; cursor: pointer; }
     .qty-input { width: 68px !important; text-align: center; font-weight: 800; font-size: 15px !important; padding: 7px 4px !important; }
     .qty-input.has-value { background: #eff6ff; border-color: var(--primary-light); color: var(--primary); }
 
-    /* SUB-VIEW SWITCHER INSIDE TAB DO (INPUT vs RIWAYAT) */
     .subview-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 11px; }
     .subview-btn { padding: 9px 10px; border: none; border-radius: 8px; font-size: 12px; font-weight: 800; color: #475569; background: transparent; cursor: pointer; transition: 0.15s; }
     .subview-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
@@ -109,7 +104,6 @@
     .subview-btn.active-purple { background: #fff; color: var(--purple); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
     .subview-btn.active-danger { background: #fff; color: var(--danger); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
 
-    /* EXPORT & FILTER PANEL STYLES */
     .filter-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
     .export-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     @media (max-width: 480px) { .export-btn-row { grid-template-columns: 1fr; } }
@@ -120,12 +114,10 @@
     .stat-mini-lbl { font-size: 10px; font-weight: 700; color: #1e40af; text-transform: uppercase; }
     .stat-mini-val { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
 
-    /* INTERNAL SCROLLABLE HISTORY TABLE (MAX HEIGHT SO PAGE DOESN'T STRETCH) */
     .history-scroll-box { max-height: 360px; overflow-y: auto; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; -webkit-overflow-scrolling: touch; }
     .history-scroll-box table { margin: 0; }
     .history-scroll-box thead th { position: sticky; top: 0; z-index: 5; background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1; }
 
-    /* MOBILE CARD PICKER UNTUK PRODUK REJECT */
     .reject-picker-list { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
     .reject-prod-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: 0.14s; }
     .reject-prod-card:active { transform: scale(0.99); }
@@ -175,7 +167,6 @@
     .success-sub { font-size: 13px; color: #475569; margin: 0 0 14px 0; line-height: 1.45; }
     .success-detail-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: left; font-size: 12px; color: #334155; margin-bottom: 16px; line-height: 1.5; }
 
-    /* MODAL PREVIEW FOTO LAPORAN (FALLBACK UNTUK HP / WEBVIEW) */
     #pngPreviewModal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); z-index: 10055; display: none; align-items: center; justify-content: center; padding: 14px; }
     .png-preview-card { background: #fff; width: 100%; max-width: 520px; max-height: 90vh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
     .png-preview-body { padding: 12px; overflow-y: auto; text-align: center; background: #f1f5f9; flex: 1; }
@@ -217,7 +208,6 @@
 
     .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 10060; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
 
-    /* HIDDEN OFFSCREEN RENDER ZONE FOR PNG SNAPSHOT */
     #pngRenderStage { position: fixed; left: -9999px; top: 0; width: 720px; background: #ffffff; color: #0f172a; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; z-index: -1; }
   </style>
 </head>
@@ -237,7 +227,6 @@
   </div>
 </header>
 
-<!-- MODAL NOTIFIKASI BERHASIL SIMPAN -->
 <div id="successModal" onclick="if(event.target===this) closeSuccessModal()">
   <div class="success-card">
     <div class="success-icon">✓</div>
@@ -250,7 +239,6 @@
   </div>
 </div>
 
-<!-- MODAL PREVIEW & SIMPAN FOTO BA (UNTUK HP / MOBILE BROWSER) -->
 <div id="pngPreviewModal" onclick="if(event.target===this) closePngPreviewModal()">
   <div class="png-preview-card">
     <div class="modal-head">
@@ -270,7 +258,6 @@
   </div>
 </div>
 
-<!-- MODAL PEMILIH GERAI INSTAN -->
 <div id="geraiModal" class="modal-overlay" onclick="if(event.target===this) closeGeraiModal()">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -285,7 +272,6 @@
   </div>
 </div>
 
-<!-- MODAL KAMERA LANGSUNG -->
 <div id="cameraModal">
   <div class="cam-header">
     <strong id="camModalTitle" style="font-size:14px;">Kamera Dokumen</strong>
@@ -304,11 +290,9 @@
   </div>
 </div>
 
-<!-- INPUT FILE STANDAR UNTUK GALERI & KAMERA FALLBACK -->
 <input type="file" id="hiddenGalInput" accept="image/*" style="position:fixed; left:-9999px; top:-9999px; opacity:0;" onchange="onFileSelected(this)" />
 <input type="file" id="hiddenCamFallback" accept="image/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; opacity:0;" onchange="onFileSelected(this)" />
 
-<!-- NAVIGASI 4 MODUL OPERASIONAL MANAGER -->
 <nav class="nav-tabs">
   <button class="nav-btn active" onclick="switchTab('tab-masuk', this)">1. Barang Masuk</button>
   <button class="nav-btn" onclick="switchTab('tab-omset', this)">2. Laporan Sales</button>
@@ -318,11 +302,8 @@
 
 <div class="container">
 
-  <!-- ========================================================= -->
-  <!-- TAB 1: BARANG MASUK (DO)                                  -->
-  <!-- ========================================================= -->
+  <!-- TAB 1: BARANG MASUK (DO) -->
   <section id="tab-masuk" class="section active">
-    <!-- SUB-VIEW TOGGLE AGAR INPUT DO & RIWAYAT TIDAK SALING MENGGANGGU -->
     <div class="subview-bar">
       <button type="button" id="btnDoSubInput" class="subview-btn active" onclick="switchDoSubView('INPUT')">
         + Input Barang Masuk (DO)
@@ -332,7 +313,6 @@
       </button>
     </div>
 
-    <!-- PANEL A: FORM INPUT DO -->
     <div id="doViewInput">
       <div class="card">
         <div class="card-title">
@@ -377,7 +357,6 @@
       </div>
     </div>
 
-    <!-- PANEL B: LOG RIWAYAT BARANG MASUK + EKSPOR FOTO & PDF BERITA ACARA -->
     <div id="doViewHistory" style="display:none;">
       <div class="card">
         <div class="card-title">
@@ -455,9 +434,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- TAB 2: LAPORAN SALES + RIWAYAT & EKSPOR BA                -->
-  <!-- ========================================================= -->
+  <!-- TAB 2: LAPORAN SALES -->
   <section id="tab-omset" class="section">
     <div class="subview-bar">
       <button type="button" id="btnSalesSubInput" class="subview-btn active-success" onclick="switchSubView('sales', 'INPUT')">
@@ -548,10 +525,8 @@
         <input type="text" id="omsetCatatan" placeholder="Contoh: Koreksi angka buram pada struk / TF susulan maks H+2" />
       </div>
     </div>
-
     </div>
 
-    <!-- PANEL B: RIWAYAT LAPORAN SALES & EKSPOR BA -->
     <div id="salesViewHistory" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -629,9 +604,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- TAB 3: PERENCANAAN PO + RIWAYAT & EKSPOR BA               -->
-  <!-- ========================================================= -->
+  <!-- TAB 3: PERENCANAAN PO -->
   <section id="tab-po" class="section">
     <div class="subview-bar">
       <button type="button" id="btnPoSubInput" class="subview-btn active-purple" onclick="switchSubView('po', 'INPUT')">
@@ -734,9 +707,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- TAB 4: LAPORAN PRODUK REJECT + RIWAYAT & EKSPOR BA        -->
-  <!-- ========================================================= -->
+  <!-- TAB 4: LAPORAN PRODUK REJECT -->
   <section id="tab-reject" class="section">
     <div class="subview-bar">
       <button type="button" id="btnRejectSubInput" class="subview-btn active-danger" onclick="switchSubView('reject', 'INPUT')">
@@ -886,7 +857,6 @@
 
 </div>
 
-<!-- BAR KIRIM MELAYANG -->
 <div class="floating-bar" id="floatingBarContainer">
   <div class="floating-inner">
     <div class="floating-summary">
@@ -899,9 +869,7 @@
   </div>
 </div>
 
-<!-- AREA RENDER OFFSCREEN UNTUK EXPORT PNG -->
 <div id="pngRenderStage"></div>
-
 <div id="toast" class="toast"></div>
 
 <script>
@@ -931,7 +899,6 @@
       const parsed = JSON.parse(raw);
       return parsed !== null && parsed !== undefined ? parsed : fallbackVal;
     } catch (e) {
-      console.warn("Reset storage rusak untuk key:", key, e);
       try { localStorage.removeItem(key); } catch (_) {}
       return fallbackVal;
     }
@@ -964,14 +931,19 @@
     selectedRejectItem: null,
     lastPngDataUrl: "",
     lastPngFilename: "Laporan_BA_KDKMP.png",
+    imageCache: {},
     masterKdkmp: safeLoadStorage("kdkmp_master_gerai", DEFAULT_KDKMP),
     masterBarang: safeLoadStorage("kdkmp_master_barang", DEFAULT_BARANG),
-    rekapStok: safeLoadStorage("kdkmp_rekap_stok", []),
     masukLogs: safeLoadStorage("kdkmp_masuk_logs", []),
     salesLogs: safeLoadStorage("kdkmp_sales_logs", []),
     poList: safeLoadStorage("kdkmp_po_list", []),
     rejectLogs: safeLoadStorage("kdkmp_reject_logs", [])
   };
+
+  function isValidPhotoRef(val) {
+    const s = String(val || "").trim();
+    return Boolean(s && s !== "-" && (s.startsWith("http") || s.startsWith("data:image")));
+  }
 
   function getDynamicSuppliers() {
     const dariSheet = [...new Set(
@@ -980,7 +952,6 @@
     return dariSheet.length > 0 ? dariSheet : DEFAULT_SUPPLIER_LIST;
   }
 
-  // HELPER RESOLUSI SUPPLIER AKURAT (MENCEGAH GAS TERINPUT KE BULOG)
   function resolveItemSupplier(itemObj, fallbackSup) {
     if (!itemObj) return String(fallbackSup || "-").trim();
     const kode = String(itemObj.kode_barang || itemObj.Kode_Barang || "").trim();
@@ -1097,10 +1068,10 @@
         map.set(key, {
           ...existing,
           ...item,
-          foto_do_base64: item.foto_do_base64 || existing.foto_do_base64 || existing.Foto_DO || "",
-          foto_struk_base64: item.foto_struk_base64 || existing.foto_struk_base64 || existing.Foto_Struk || "",
-          foto_transfer_base64: item.foto_transfer_base64 || existing.foto_transfer_base64 || existing.Foto_Transfer || "",
-          foto_reject_base64: item.foto_reject_base64 || existing.foto_reject_base64 || existing.Foto_Reject || ""
+          foto_do_base64: item.foto_do_base64 || existing.Link_Foto_DO || existing.foto_do_base64 || existing.Foto_DO || "",
+          foto_struk_base64: item.foto_struk_base64 || existing.Link_Struk_CloseShift || existing.foto_struk_base64 || existing.Foto_Struk || "",
+          foto_transfer_base64: item.foto_transfer_base64 || existing.Link_Bukti_Transfer || existing.foto_transfer_base64 || existing.Foto_Transfer || "",
+          foto_reject_base64: item.foto_reject_base64 || existing.Foto_Reject_Base64 || existing.foto_reject_base64 || existing.Foto_Reject || ""
         });
       } else {
         map.set(key, item);
@@ -1113,7 +1084,10 @@
     const badge = document.getElementById("connBadge");
     try {
       const sep = SCRIPT_URL.includes("?") ? "&" : "?";
-      const res = await fetch(SCRIPT_URL + sep + "_ts=" + Date.now(), {
+      const kdkmpParam = state.profile && state.profile.nama_kdkmp
+        ? "&kdkmp=" + encodeURIComponent(state.profile.nama_kdkmp)
+        : "";
+      const res = await fetch(SCRIPT_URL + sep + "_ts=" + Date.now() + kdkmpParam, {
         method: "GET",
         mode: "cors",
         redirect: "follow"
@@ -1124,7 +1098,7 @@
       try {
         data = JSON.parse(rawText);
       } catch (parseErr) {
-        throw new Error("Respon server bukan JSON (cek izin Deploy Apps Script: Anyone / Siapa saja)");
+        throw new Error("Respon server bukan JSON");
       }
       if (data.status === "success") {
         if (badge) {
@@ -1139,23 +1113,29 @@
           state.masterBarang = data.master_barang;
           localStorage.setItem("kdkmp_master_barang", JSON.stringify(state.masterBarang));
         }
-        state.rekapStok = data.rekap_stok || [];
+
+        // Ambil penerimaan_logs (nama sheet resmi di Code.gs)
+        const serverMasuk = data.penerimaan_logs || data.masuk_logs || [];
+        state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item, idx) =>
+          item.ID_Log || item.id || item.ID_DO || `${item.Tanggal_Terima || item.tanggal || item.Tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Kode_Barang || item.kode_barang}_${idx}`
+        );
+
+        const serverSales = data.omset_logs || data.sales_logs || [];
+        state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item, idx) =>
+          item.ID_Log || item.id || item.ID_Sales || `${item.Tanggal || item.tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Mode_Setoran || item.mode_setoran}_${idx}`
+        );
+
         state.poList = data.po_list || [];
-        state.rejectLogs = mergeLogsById(state.rejectLogs, data.reject_logs || [], (r, i) => r.id || r.ID_Reject || `${r.Tanggal_Kejadian || r.tanggal}_${r.Nama_KDKMP || r.nama_kdkmp}_${r.Kode_Barang || r.kode_barang}_${i}`);
+        state.rejectLogs = mergeLogsById(state.rejectLogs, data.reject_logs || [], (r, i) =>
+          r.ID_Reject || r.id || `${r.Tanggal_Kejadian || r.tanggal}_${r.Nama_KDKMP || r.nama_kdkmp}_${r.Kode_Barang || r.kode_barang}_${i}`
+        );
 
-        if (Array.isArray(data.masuk_logs)) {
-          state.masukLogs = mergeLogsById(state.masukLogs, data.masuk_logs, (item, idx) => item.id || item.ID_DO || `${item.Tanggal || item.tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Supplier || item.supplier}_${idx}`);
-          localStorage.setItem("kdkmp_masuk_logs", JSON.stringify(state.masukLogs));
-        }
-        const serverSales = data.sales_logs || data.omset_logs || [];
-        if (Array.isArray(serverSales) && serverSales.length > 0) {
-          state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item, idx) => item.id || item.ID_Sales || `${item.Tanggal || item.tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Mode_Setoran || item.mode_setoran}_${idx}`);
-          localStorage.setItem("kdkmp_sales_logs", JSON.stringify(state.salesLogs));
-        }
-
-        localStorage.setItem("kdkmp_rekap_stok", JSON.stringify(state.rekapStok));
-        localStorage.setItem("kdkmp_po_list", JSON.stringify(state.poList));
-        localStorage.setItem("kdkmp_reject_logs", JSON.stringify(state.rejectLogs));
+        try {
+          localStorage.setItem("kdkmp_masuk_logs", JSON.stringify(state.masukLogs.slice(-150)));
+          localStorage.setItem("kdkmp_sales_logs", JSON.stringify(state.salesLogs.slice(-150)));
+          localStorage.setItem("kdkmp_po_list", JSON.stringify(state.poList.slice(-150)));
+          localStorage.setItem("kdkmp_reject_logs", JSON.stringify(state.rejectLogs.slice(-150)));
+        } catch (storageErr) {}
 
         const found = state.masterKdkmp.find(g => g.Nama_KDKMP === state.profile.nama_kdkmp);
         if (found && found.Nama_Manager) {
@@ -1184,7 +1164,6 @@
       if (badge) {
         badge.textContent = "Offline / Gagal Konek";
         badge.className = "badge-status status-sandbox";
-        badge.title = e.message || "Gagal terhubung ke Apps Script";
       }
     }
   }
@@ -1232,7 +1211,6 @@
     };
   }
 
-  // FILTER PERIODE DINAMIS UNTUK SEMUA TAB (30 HARI TERAKHIR, PER HARI, PER BULAN)
   function toggleFilterMode(prefix) {
     const mode = document.getElementById(`${prefix}FilterMode`).value;
     document.getElementById(`wrap${prefix.charAt(0).toUpperCase() + prefix.slice(1)}FilterMonth`).style.display = mode === "MONTH" ? "block" : "none";
@@ -1274,7 +1252,6 @@
     return "-";
   }
 
-  // GERAI MODAL
   function updateGeraiStrip() {
     document.getElementById("dispGeraiTitle").textContent = `${state.profile.nama_kdkmp} (Kec. ${state.profile.kecamatan})`;
     document.getElementById("dispManagerSub").textContent = `Manager: ${state.profile.manager || "-"}`;
@@ -1348,10 +1325,10 @@
     renderMyPoTable();
     initRejectForm();
     renderMyRejectTable();
+    if (SCRIPT_URL) syncFromServer();
     showToast("Gerai aktif: " + kdkmp);
   }
 
-  // HORIZONTAL SCROLL PILLS FOR SUPPLIERS (FORM & HISTORY)
   function renderPillRowHtml(containerId, items, activeVal, activeClass, handlerName, includeAll) {
     const el = document.getElementById(containerId);
     if (!el) return;
@@ -1481,9 +1458,7 @@
     else if (state.activeTab === "tab-reject") submitRejectReport();
   }
 
-  // =========================================================
-  // KAMERA & GALERI (FIXED: <label for="hiddenGalInput"> MOBILE SAFE)
-  // =========================================================
+  // KAMERA & GALERI
   function prepareGalleryCapture(targetKey, runOcr) {
     state.activePhotoTarget = targetKey;
     state.activeRunOcr = Boolean(runOcr);
@@ -1568,14 +1543,14 @@
     const img = new Image();
     img.onload = function() {
       const uploadCanvas = document.createElement("canvas");
-      const maxUploadW = targetKey === "fotoReject" ? 720 : 850;
+      const maxUploadW = 800;
       let uW = img.width, uH = img.height;
       if (uW > maxUploadW) { uH = Math.round((uH * maxUploadW) / uW); uW = maxUploadW; }
       uploadCanvas.width = uW;
       uploadCanvas.height = uH;
       uploadCanvas.getContext("2d").drawImage(img, 0, 0, uW, uH);
 
-      const compressedDataUrl = uploadCanvas.toDataURL("image/jpeg", 0.68);
+      const compressedDataUrl = uploadCanvas.toDataURL("image/jpeg", 0.62);
       state.photos[targetKey] = compressedDataUrl;
 
       const approxKb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
@@ -1829,9 +1804,7 @@
     if (state.activeTab === "tab-omset") updateFloatingBar();
   }
 
-  // =========================================================
   // TAB 1: BARANG MASUK + LOG RIWAYAT
-  // =========================================================
   function normalizeMasukItems(log) {
     const rawSup = log.supplier || log.Supplier || "-";
     if (Array.isArray(log.items) && log.items.length > 0) {
@@ -1855,12 +1828,12 @@
 
   function getFilteredMasukLogs() {
     const filterSup = state.selectedMasukHistSupplier;
-    const activeGerai = state.profile.nama_kdkmp;
+    const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
 
     return (state.masukLogs || []).filter(log => {
-      const gerai = log.nama_kdkmp || log.Nama_KDKMP || "";
+      const gerai = String(log.nama_kdkmp || log.Nama_KDKMP || "").trim().toLowerCase();
       if (gerai !== activeGerai) return false;
-      const tgl = String(log.tanggal || log.Tanggal || "").slice(0, 10);
+      const tgl = String(log.Tanggal_Terima || log.tanggal || log.Tanggal || "").slice(0, 10);
       if (!matchPeriodFilter(tgl, "masuk")) return false;
 
       if (filterSup !== "ALL") {
@@ -1870,7 +1843,7 @@
         if (!hasMatchingSup) return false;
       }
       return true;
-    }).sort((a, b) => String(b.tanggal || b.Tanggal || "").localeCompare(String(a.tanggal || a.Tanggal || "")));
+    }).sort((a, b) => String(b.Tanggal_Terima || b.tanggal || b.Tanggal || "").localeCompare(String(a.Tanggal_Terima || a.tanggal || a.Tanggal || "")));
   }
 
   function renderMasukHistory() {
@@ -1903,13 +1876,14 @@
     }
 
     tbody.innerHTML = logs.map((l, idx) => {
-      const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
+      const tgl = String(l.Tanggal_Terima || l.tanggal || l.Tanggal || "").slice(0, 10);
       const allItems = normalizeMasukItems(l);
       const shownItems = filterSup === "ALL" ? allItems : allItems.filter(it => it.resolved_supplier === filterSup);
       const supsLabel = [...new Set(shownItems.map(i => i.resolved_supplier))].join(", ") || (l.supplier || l.Supplier || "-");
       const itemSummary = shownItems.map(i => `${i.nama_barang} (${Number(i.jumlah).toLocaleString("id-ID")} ${i.satuan})`).join(", ");
       const qtySum = shownItems.reduce((acc, i) => acc + (Number(i.jumlah) || 0), 0);
-      const hasFoto = Boolean(l.foto_do_base64 || l.Foto_DO);
+      const fotoRef = l.Link_Foto_DO || l.foto_do_base64 || l.Foto_DO;
+      const hasFoto = isValidPhotoRef(fotoRef);
       const rowKey = encodeURIComponent(getLogUniqueKey("MASUK", l, idx));
       return `<tr>
         <td>${tgl}</td>
@@ -1989,7 +1963,6 @@
   }
 
   async function submitBarangMasuk() {
-    // KELOMPOKKAN ITEM BERDASARKAN SUPPLIER ASLI PRODUK AGAR GAS TIDAK MASUK KE BULOG
     const itemsBySupplier = {};
     for (const [code, qty] of Object.entries(state.quantitiesMasuk)) {
       if (!qty || Number(qty) <= 0) continue;
@@ -2032,17 +2005,23 @@
           foto_do_base64: state.photos.fotoDo,
           items: groupItems
         };
-        if (SCRIPT_URL) await postToBackend(payload);
+        let savedLink = state.photos.fotoDo;
+        if (SCRIPT_URL) {
+          const resp = await postToBackend(payload);
+          if (resp && resp.link_foto_do && resp.link_foto_do !== "-") savedLink = resp.link_foto_do;
+        }
 
         state.masukLogs.push({
           id: "DO-" + Date.now() + "-" + supKey.replace(/\s+/g, ""),
+          Tanggal_Terima: tgl,
           tanggal: tgl,
           kecamatan: state.profile.kecamatan,
           nama_kdkmp: state.profile.nama_kdkmp,
           manager: state.profile.manager,
           supplier: supKey,
           catatan: cat,
-          foto_do_base64: state.photos.fotoDo,
+          Link_Foto_DO: savedLink,
+          foto_do_base64: state.photos.fotoDo || savedLink,
           items: groupItems
         });
 
@@ -2051,10 +2030,7 @@
 
       try {
         localStorage.setItem("kdkmp_masuk_logs", JSON.stringify(state.masukLogs.slice(-120)));
-      } catch (storageErr) {
-        state.masukLogs = state.masukLogs.slice(-40).map((item, i) => i < state.masukLogs.length - 15 ? { ...item, foto_do_base64: "" } : item);
-        localStorage.setItem("kdkmp_masuk_logs", JSON.stringify(state.masukLogs));
-      }
+      } catch (storageErr) {}
 
       showSuccessConfirmation(
         "Barang Masuk (DO) Tersimpan!",
@@ -2067,6 +2043,7 @@
       document.getElementById("prevFotoDo").style.display = "none"; document.getElementById("infoFotoDo").textContent = "";
       renderMasukItemList();
       renderMasukHistory();
+      if (SCRIPT_URL) syncFromServer();
     } catch (err) {
       alert("Gagal menyimpan Barang Masuk: " + err.message);
     } finally {
@@ -2074,13 +2051,11 @@
     }
   }
 
-  // =========================================================
   // TAB 2: LAPORAN SALES + RIWAYAT
-  // =========================================================
   function getFilteredSalesLogs() {
-    const activeGerai = state.profile.nama_kdkmp;
+    const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.salesLogs || []).filter(log => {
-      const gerai = log.nama_kdkmp || log.Nama_KDKMP || "";
+      const gerai = String(log.nama_kdkmp || log.Nama_KDKMP || "").trim().toLowerCase();
       if (gerai !== activeGerai) return false;
       const tgl = String(log.tanggal || log.Tanggal || "").slice(0, 10);
       return matchPeriodFilter(tgl, "sales");
@@ -2125,7 +2100,9 @@
       const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
       const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
       const sel = setor - wajib;
-      const hasFoto = Boolean(l.foto_struk_base64 || l.Foto_Struk || l.foto_transfer_base64 || l.Foto_Transfer);
+      const fStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
+      const fTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
+      const hasFoto = isValidPhotoRef(fStruk) || isValidPhotoRef(fTf);
       const selColor = sel === 0 ? "#059669" : (sel < 0 ? "#dc2626" : "#2563eb");
       const rowKey = encodeURIComponent(getLogUniqueKey("SALES", l, idx));
       return `<tr>
@@ -2163,18 +2140,18 @@
     const btn = document.getElementById("floatSubmitBtn");
     btn.disabled = true; btn.textContent = "Mengunggah Laporan...";
     try {
-      if (SCRIPT_URL) await postToBackend(payload);
+      let resp = null;
+      if (SCRIPT_URL) resp = await postToBackend(payload);
 
       state.salesLogs.push({
         id: "SLS-" + Date.now(),
-        ...payload
+        ...payload,
+        Link_Struk_CloseShift: (resp && resp.link_struk) ? resp.link_struk : payload.foto_struk_base64,
+        Link_Bukti_Transfer: (resp && resp.link_transfer) ? resp.link_transfer : payload.foto_transfer_base64
       });
       try {
         localStorage.setItem("kdkmp_sales_logs", JSON.stringify(state.salesLogs.slice(-120)));
-      } catch (e) {
-        state.salesLogs = state.salesLogs.slice(-40).map((it, idx) => idx < state.salesLogs.length - 10 ? { ...it, foto_struk_base64: "", foto_transfer_base64: "" } : it);
-        localStorage.setItem("kdkmp_sales_logs", JSON.stringify(state.salesLogs));
-      }
+      } catch (e) {}
 
       showSuccessConfirmation("Laporan Sales Berhasil Diupload!", "Bukti foto dan nominal sales telah tersimpan.", [`<strong>Gerai:</strong> ${payload.nama_kdkmp}`, `<strong>Tanggal:</strong> ${payload.tanggal}`, `<strong>Omset / TF:</strong> ${formatRp(omset)} / ${formatRp(tf)}`]);
       state.photos.fotoStruk = ""; state.photos.fotoTransfer = "";
@@ -2184,13 +2161,12 @@
       document.getElementById("inpOmsetTotal").value = ""; document.getElementById("inpOmsetTransfer").value = ""; document.getElementById("omsetCatatan").value = "";
       lockInputAfterScan("omset"); lockInputAfterScan("transfer"); evaluateSalesMatch();
       renderSalesHistory();
+      if (SCRIPT_URL) syncFromServer();
     } catch (err) { alert("Gagal mengunggah Laporan Sales: " + err.message); }
     finally { btn.disabled = false; updateFloatingBar(); }
   }
 
-  // =========================================================
   // TAB 3: PERENCANAAN PO + RIWAYAT
-  // =========================================================
   function renderPoItemList() {
     const container = document.getElementById("poItemListContainer");
     if (!container) return;
@@ -2213,8 +2189,6 @@
     }
 
     container.innerHTML = filtered.map(b => {
-      const stokRec = state.rekapStok.find(s => s.Nama_KDKMP === state.profile.nama_kdkmp && s.Kode_Barang === b.Kode_Barang);
-      const stokNow = stokRec ? (Number(stokRec.Stok_Akhir) || 0) : 0;
       const val = state.poQuantities[b.Kode_Barang] !== undefined ? state.poQuantities[b.Kode_Barang] : "";
       const hasValClass = val !== "" && Number(val) > 0 ? "has-value" : "";
       const supLabel = b.Supplier ? ` • <strong style="color:#6d28d9;">${b.Supplier}</strong>` : "";
@@ -2223,7 +2197,6 @@
           <div class="item-info">
             <div class="item-name">${b.Nama_Barang}</div>
             <div class="item-meta">${b.Kategori} • ${b.Satuan}${supLabel}</div>
-            <span class="stok-ref">Stok gerai saat ini: ${stokNow} ${b.Satuan}</span>
             <div class="quick-add-row">
               <button type="button" class="btn-qadd" onclick="stepPoQty('${b.Kode_Barang}', 10)">+10</button>
               <button type="button" class="btn-qadd" onclick="stepPoQty('${b.Kode_Barang}', 50)">+50</button>
@@ -2262,7 +2235,6 @@
       if (!qty || Number(qty) <= 0) continue;
       const master = state.masterBarang.find(b => b.Kode_Barang === code);
       if (master) {
-        const stokRec = state.rekapStok.find(s => s.Nama_KDKMP === state.profile.nama_kdkmp && s.Kode_Barang === code);
         const realSup = resolveItemSupplier(master, "-");
         itemsToSend.push({
           kode_barang: master.Kode_Barang,
@@ -2270,7 +2242,7 @@
           supplier: realSup,
           nama_barang: master.Nama_Barang,
           satuan: master.Satuan,
-          stok_saat_ini: stokRec ? (Number(stokRec.Stok_Akhir) || 0) : 0,
+          stok_saat_ini: 0,
           jumlah_po: Number(qty)
         });
       }
@@ -2298,15 +2270,17 @@
       localStorage.setItem("kdkmp_po_list", JSON.stringify(state.poList));
       showSuccessConfirmation("Pengajuan PO Terkirim!", "Rencana kebutuhan barang telah masuk ke antrean approval pusat ASR.", [`<strong>Gerai:</strong> ${payload.nama_kdkmp}`, `<strong>Target Kirim:</strong> ${payload.tanggal_kebutuhan}`, ...itemsToSend.map(i => `• [${i.supplier}] ${i.nama_barang}: <strong>${i.jumlah_po} ${i.satuan}</strong>`)]);
       state.poQuantities = {}; document.getElementById("poCatatan").value = "";
-      renderPoItemList(); renderMyPoTable(); syncFromServer();
+      renderPoItemList(); renderMyPoTable();
+      if (SCRIPT_URL) syncFromServer();
     } catch (err) { alert("Gagal mengirim Pengajuan PO: " + err.message); }
     finally { btn.disabled = false; updateFloatingBar(); }
   }
 
   function getFilteredPoLogs() {
     const filterSup = state.selectedPoHistSupplier;
+    const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.poList || []).filter(p => {
-      if (p.Nama_KDKMP !== state.profile.nama_kdkmp) return false;
+      if (String(p.Nama_KDKMP || "").trim().toLowerCase() !== activeGerai) return false;
       const tgl = String(p.Tanggal_Kebutuhan || "").slice(0, 10);
       if (!matchPeriodFilter(tgl, "po")) return false;
       const sup = resolveItemSupplier(p, p.Supplier || "-");
@@ -2337,9 +2311,7 @@
     }).join("");
   }
 
-  // =========================================================
   // TAB 4: LAPORAN PRODUK REJECT + RIWAYAT
-  // =========================================================
   function initRejectForm() {
     updateGeraiStrip();
     renderRejectBarangOptions();
@@ -2453,7 +2425,8 @@
     btn.disabled = true; btn.textContent = "Mengirim Laporan Reject...";
 
     try {
-      if (SCRIPT_URL) await postToBackend(payload);
+      let resp = null;
+      if (SCRIPT_URL) resp = await postToBackend(payload);
 
       state.rejectLogs.unshift({
         id: "REJ-" + Date.now(),
@@ -2468,6 +2441,7 @@
         Qty_Reject: qtyReject,
         Keterangan: ket,
         Status_Retur: "Menunggu Verifikasi ASR",
+        Foto_Reject_Base64: (resp && resp.link_foto_reject) ? resp.link_foto_reject : payload.foto_reject_base64,
         foto_reject_base64: payload.foto_reject_base64
       });
       try {
@@ -2496,7 +2470,7 @@
       document.getElementById("infoFotoReject").textContent = "";
       calcRejectQty();
       renderMyRejectTable();
-      syncFromServer();
+      if (SCRIPT_URL) syncFromServer();
     } catch (err) {
       alert("Gagal mengirim Laporan Reject: " + err.message);
     } finally {
@@ -2507,8 +2481,9 @@
 
   function getFilteredRejectLogs() {
     const filterSup = state.selectedRejectHistSupplier;
+    const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.rejectLogs || []).filter(r => {
-      if ((r.Nama_KDKMP || r.nama_kdkmp) !== state.profile.nama_kdkmp) return false;
+      if (String(r.Nama_KDKMP || r.nama_kdkmp || "").trim().toLowerCase() !== activeGerai) return false;
       const tgl = String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10);
       if (!matchPeriodFilter(tgl, "reject")) return false;
       const sup = resolveItemSupplier(r, r.Supplier || r.supplier || "-");
@@ -2532,7 +2507,8 @@
     tbody.innerHTML = myRows.map((r, idx) => {
       const st = r.Status_Retur || "Menunggu Verifikasi ASR";
       const sup = resolveItemSupplier(r, r.Supplier || r.supplier || "-");
-      const hasFoto = Boolean(r.foto_reject_base64 || r.Foto_Reject);
+      const fotoRef = r.Foto_Reject_Base64 || r.foto_reject_base64 || r.Foto_Reject;
+      const hasFoto = isValidPhotoRef(fotoRef);
       const badgeCls = st === "Selesai Diganti" ? "tag-ok" : "tag-err";
       const rowKey = encodeURIComponent(getLogUniqueKey("REJECT", r, idx));
       return `<tr>
@@ -2547,21 +2523,19 @@
     }).join("");
   }
 
-  // =========================================================
-  // HAPUS RIWAYAT (PER BARIS & SEMUA) + SINKRONISASI GOOGLE SHEETS
-  // =========================================================
+  // HAPUS RIWAYAT
   function getLogUniqueKey(moduleType, item, fallbackIdx) {
     if (moduleType === "MASUK") {
-      return String(item.id || item.ID_DO || `${item.tanggal || item.Tanggal || ""}|${item.nama_kdkmp || item.Nama_KDKMP || ""}|${item.supplier || item.Supplier || ""}|${item.kode_barang || item.Kode_Barang || ""}|${item.jumlah || item.Jumlah || ""}|${fallbackIdx ?? ""}`);
+      return String(item.ID_Log || item.id || item.ID_DO || `${item.Tanggal_Terima || item.tanggal || item.Tanggal || ""}|${item.nama_kdkmp || item.Nama_KDKMP || ""}|${item.supplier || item.Supplier || ""}|${item.kode_barang || item.Kode_Barang || ""}|${item.jumlah || item.Jumlah || ""}|${fallbackIdx ?? ""}`);
     }
     if (moduleType === "SALES") {
-      return String(item.id || item.ID_Sales || `${item.tanggal || item.Tanggal || ""}|${item.nama_kdkmp || item.Nama_KDKMP || ""}|${item.mode_setoran || item.Mode_Setoran || ""}|${item.nominal_omset ?? item.Nominal_Omset ?? 0}|${item.nominal_transfer ?? item.Nominal_Transfer ?? 0}|${fallbackIdx ?? ""}`);
+      return String(item.ID_Log || item.id || item.ID_Sales || `${item.tanggal || item.Tanggal || ""}|${item.nama_kdkmp || item.Nama_KDKMP || ""}|${item.mode_setoran || item.Mode_Setoran || ""}|${item.nominal_omset ?? item.Nominal_Omset ?? 0}|${item.nominal_transfer ?? item.Nominal_Transfer ?? 0}|${fallbackIdx ?? ""}`);
     }
     if (moduleType === "PO") {
-      return String(item.id || item.ID_PO || `${item.Tanggal_Kebutuhan || item.tanggal || ""}|${item.Nama_KDKMP || item.nama_kdkmp || ""}|${item.Kode_Barang || item.kode_barang || ""}|${item.Jumlah_PO ?? item.jumlah_po ?? 0}|${item.No_PO_ASR || ""}|${fallbackIdx ?? ""}`);
+      return String(item.ID_PO || item.id || `${item.Tanggal_Kebutuhan || item.tanggal || ""}|${item.Nama_KDKMP || item.nama_kdkmp || ""}|${item.Kode_Barang || item.kode_barang || ""}|${item.Jumlah_PO ?? item.jumlah_po ?? 0}|${item.No_PO_ASR || ""}|${fallbackIdx ?? ""}`);
     }
     if (moduleType === "REJECT") {
-      return String(item.id || item.ID_Reject || `${item.Tanggal_Kejadian || item.tanggal || ""}|${item.Nama_KDKMP || item.nama_kdkmp || ""}|${item.Kode_Barang || item.kode_barang || ""}|${item.Qty_Reject ?? item.qty_reject ?? 0}|${item.Keterangan || item.keterangan || ""}|${fallbackIdx ?? ""}`);
+      return String(item.ID_Reject || item.id || `${item.Tanggal_Kejadian || item.tanggal || ""}|${item.Nama_KDKMP || item.nama_kdkmp || ""}|${item.Kode_Barang || item.kode_barang || ""}|${item.Qty_Reject ?? item.qty_reject ?? 0}|${item.Keterangan || item.keterangan || ""}|${fallbackIdx ?? ""}`);
     }
     return String(fallbackIdx ?? "");
   }
@@ -2569,8 +2543,8 @@
   function buildDeleteRecordPayload(moduleType, item) {
     if (moduleType === "MASUK") {
       return {
-        id: item.id || item.ID_DO || "",
-        tanggal: String(item.tanggal || item.Tanggal || "").slice(0, 10),
+        id: item.ID_Log || item.id || item.ID_DO || "",
+        tanggal: String(item.Tanggal_Terima || item.tanggal || item.Tanggal || "").slice(0, 10),
         nama_kdkmp: item.nama_kdkmp || item.Nama_KDKMP || state.profile.nama_kdkmp,
         supplier: item.supplier || item.Supplier || "",
         kode_barang: item.kode_barang || item.Kode_Barang || "",
@@ -2581,7 +2555,7 @@
     }
     if (moduleType === "SALES") {
       return {
-        id: item.id || item.ID_Sales || "",
+        id: item.ID_Log || item.id || item.ID_Sales || "",
         tanggal: String(item.tanggal || item.Tanggal || "").slice(0, 10),
         nama_kdkmp: item.nama_kdkmp || item.Nama_KDKMP || state.profile.nama_kdkmp,
         mode_setoran: item.mode_setoran || item.Mode_Setoran || "",
@@ -2591,7 +2565,7 @@
     }
     if (moduleType === "PO") {
       return {
-        id: item.id || item.ID_PO || "",
+        id: item.ID_PO || item.id || "",
         tanggal_kebutuhan: String(item.Tanggal_Kebutuhan || item.tanggal || "").slice(0, 10),
         nama_kdkmp: item.Nama_KDKMP || item.nama_kdkmp || state.profile.nama_kdkmp,
         supplier: item.Supplier || item.supplier || "",
@@ -2603,7 +2577,7 @@
     }
     if (moduleType === "REJECT") {
       return {
-        id: item.id || item.ID_Reject || "",
+        id: item.ID_Reject || item.id || "",
         tanggal: String(item.Tanggal_Kejadian || item.tanggal || "").slice(0, 10),
         nama_kdkmp: item.Nama_KDKMP || item.nama_kdkmp || state.profile.nama_kdkmp,
         supplier: item.Supplier || item.supplier || "",
@@ -2742,14 +2716,37 @@
     }
   }
 
-  // =========================================================
-  // UNIFIED BERITA ACARA BUILDER (SUB-TABEL SUPPLIER, KALKULASI TOTAL, & LAMPIRAN FOTO PROPORSIONAL)
-  // =========================================================
+  // PROXY GAMBAR DRIVE -> BASE64 (BEBAS CORS UNTUK PNG & PDF BERITA ACARA)
+  async function resolvePhotoForExport(srcUrl) {
+    const raw = String(srcUrl || "").trim();
+    if (!raw || raw === "-") return "";
+    if (raw.startsWith("data:image")) return raw;
+    if (state.imageCache[raw]) return state.imageCache[raw];
+    if (!SCRIPT_URL) return raw;
+
+    try {
+      const resp = await postToBackend({ action: "GET_IMAGE_BASE64", url: raw });
+      if (resp && resp.base64) {
+        state.imageCache[raw] = resp.base64;
+        return resp.base64;
+      }
+    } catch (e) {
+      console.warn("Proxy gambar gagal:", e);
+    }
+    return raw;
+  }
+
+  async function hydrateBaPhotos(ba) {
+    if (!ba || !Array.isArray(ba.photoCards) || ba.photoCards.length === 0) return ba;
+    for (let i = 0; i < ba.photoCards.length; i++) {
+      ba.photoCards[i].src = await resolvePhotoForExport(ba.photoCards[i].src);
+    }
+    return ba;
+  }
+
+  // BERITA ACARA BUILDER
   function buildBeritaAcaraInnerHtml(moduleType, isForPng) {
     const gerai = state.profile.nama_kdkmp;
-    const kec = state.profile.kecamatan;
-    const mgr = state.profile.manager || "-";
-    const tglCetak = formatDateIndo(getTodayWib());
 
     if (moduleType === "MASUK") {
       const logs = getFilteredMasukLogs();
@@ -2757,13 +2754,13 @@
       const filterSup = state.selectedMasukHistSupplier;
       const periodeLabel = getPeriodLabel("masuk");
 
-      // Kumpulkan baris item per supplier
       const groupedBySup = {};
       let grandTotalUnits = 0;
       const photoCards = [];
+      const seenPhotoUrls = new Set();
 
       logs.forEach(l => {
-        const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
+        const tgl = String(l.Tanggal_Terima || l.tanggal || l.Tanggal || "").slice(0, 10);
         const items = normalizeMasukItems(l).filter(it => filterSup === "ALL" || it.resolved_supplier === filterSup);
         if (items.length === 0) return;
 
@@ -2780,8 +2777,9 @@
           grandTotalUnits += Number(it.jumlah || 0);
         });
 
-        const src = l.foto_do_base64 || l.Foto_DO;
-        if (src) {
+        const src = l.Link_Foto_DO || l.foto_do_base64 || l.Foto_DO;
+        if (isValidPhotoRef(src) && !seenPhotoUrls.has(src)) {
+          seenPhotoUrls.add(src);
           const itemsShort = items.map(i => `${i.nama_barang} (${i.jumlah} ${i.satuan})`).join(", ");
           const supsStr = [...new Set(items.map(i => i.resolved_supplier))].join(", ");
           photoCards.push({
@@ -2892,16 +2890,16 @@
         totalSetor += setor;
 
         const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
-        const fotoStruk = l.foto_struk_base64 || l.Foto_Struk;
-        const fotoTf = l.foto_transfer_base64 || l.Foto_Transfer;
-        if (fotoStruk) {
+        const fotoStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
+        const fotoTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
+        if (isValidPhotoRef(fotoStruk)) {
           photoCards.push({
             src: fotoStruk,
             title: `${formatDateIndo(tgl)} • Struk Closeshift`,
             desc: `Omset Wajib Setor: ${formatRp(wajib)}`
           });
         }
-        if (fotoTf) {
+        if (isValidPhotoRef(fotoTf)) {
           photoCards.push({
             src: fotoTf,
             title: `${formatDateIndo(tgl)} • Bukti Transfer Setoran`,
@@ -3087,9 +3085,9 @@
         groupedBySup[s].push(r);
         grandTotalReject += Number(r.Qty_Reject || 0);
 
-        const src = r.foto_reject_base64 || r.Foto_Reject;
+        const src = r.Foto_Reject_Base64 || r.foto_reject_base64 || r.Foto_Reject;
         const tgl = String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10);
-        if (src) {
+        if (isValidPhotoRef(src)) {
           photoCards.push({
             src,
             title: `${formatDateIndo(tgl)} • Supplier: ${s}`,
@@ -3209,13 +3207,14 @@
     `;
   }
 
-  // =========================================================
-  // EXPORT FOTO PNG (MOBILE-READY BLOB + MODAL FALLBACK GALERI HP)
-  // =========================================================
+  // EXPORT FOTO PNG
   async function exportReportPng(moduleType) {
     const ba = buildBeritaAcaraInnerHtml(moduleType, true);
     if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
     if (typeof html2canvas === "undefined") return showToast("Library render foto belum siap, cek koneksi internet.");
+
+    showToast("Menyiapkan foto bukti & Berita Acara...");
+    await hydrateBaPhotos(ba);
 
     const stage = document.getElementById("pngRenderStage");
     stage.innerHTML = `
@@ -3253,7 +3252,6 @@
       </div>
     `;
 
-    showToast("Membuat foto Berita Acara...");
     try {
       const canvas = await html2canvas(stage, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: "#ffffff" });
       const dataUrl = canvas.toDataURL("image/png");
@@ -3262,7 +3260,6 @@
       state.lastPngDataUrl = dataUrl;
       state.lastPngFilename = filename;
 
-      // 1. Coba auto-download via Blob URL
       canvas.toBlob(blob => {
         if (blob) {
           const blobUrl = URL.createObjectURL(blob);
@@ -3279,7 +3276,6 @@
         }
       }, "image/png");
 
-      // 2. Selalu buka modal preview HP agar user bisa langsung Simpan/Bagikan ke Galeri jika WebView memblokir <a download>
       document.getElementById("pngPreviewTitle").textContent = ba.title;
       document.getElementById("pngPreviewImg").src = dataUrl;
       document.getElementById("pngPreviewModal").style.display = "flex";
@@ -3326,12 +3322,13 @@
     forceDownloadFromPreview();
   }
 
-  // =========================================================
-  // EXPORT PDF BERITA ACARA RESMI (A4 PORTRAIT + SUB-TABEL + KALKULASI + FOTO)
-  // =========================================================
-  function exportReportPdf(moduleType) {
+  // EXPORT PDF BERITA ACARA RESMI
+  async function exportReportPdf(moduleType) {
     const ba = buildBeritaAcaraInnerHtml(moduleType, false);
     if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
+
+    showToast("Menyiapkan lampiran foto & PDF Berita Acara...");
+    await hydrateBaPhotos(ba);
 
     const printWin = window.open("", "_blank");
     if (!printWin) return alert("Izinkan pop-up browser untuk mencetak / menyimpan PDF Berita Acara.");
