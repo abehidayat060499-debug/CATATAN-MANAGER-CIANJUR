@@ -156,8 +156,6 @@
     @media (min-width: 640px) { .modal-sheet { border-radius: 16px; } }
     .modal-head { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 12px 16px; overflow-y: auto; flex: 1; }
-    .gerai-option { padding: 11px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .gerai-option:hover, .gerai-option.selected { background: #eff6ff; border-color: var(--primary-light); }
 
     #successModal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 10050; display: none; align-items: center; justify-content: center; padding: 16px; }
     .success-card { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.35); animation: popIn 0.18s ease-out; }
@@ -200,7 +198,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
     th { background: #f8fafc; font-weight: 700; }
-    .tag { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
     .tag-wait { background: #fef3c7; color: #92400e; }
     .tag-ok { background: #dcfce7; color: #166534; }
     .tag-info { background: #dbeafe; color: #1e40af; }
@@ -216,12 +214,12 @@
 <header>
   <div class="header-top">
     <h1 class="header-title">PORTAL MANAGER KDKMP CIANJUR</h1>
-    <span id="connBadge" class="badge-status status-sandbox">Sandbox Lokal</span>
+    <span id="connBadge" class="badge-status status-sandbox">Menunggu PIN Gerai</span>
   </div>
   <div class="gerai-strip">
     <div class="gerai-strip-info">
-      <div class="gerai-strip-name" id="dispGeraiTitle">KDKMP Selagedang (Kec. Cibeber)</div>
-      <div class="gerai-strip-sub" id="dispManagerSub">Manager: Abdurrahman Hidayatullah</div>
+      <div class="gerai-strip-name" id="dispGeraiTitle">Gerai Belum Terverifikasi</div>
+      <div class="gerai-strip-sub" id="dispManagerSub">Pilih gerai & masukkan PIN 4 digit</div>
     </div>
     <button type="button" class="btn-switch-gerai" onclick="openGeraiModal()">Ganti Gerai</button>
   </div>
@@ -278,7 +276,7 @@
           <div style="font-size:12px; color:#475569; margin-top:2px;" id="pinTargetGeraiSub">-</div>
         </div>
         <label>Masukkan PIN Gerai KDKMP</label>
-       <input type="password" inputmode="numeric" maxlength="4" id="inpGeraiPin" placeholder="Masukkan 4 digit PIN gerai" style="width:100%; box-sizing:border-box; font-size:15px; font-weight:700; letter-spacing:1px; text-align:center; padding:10px 12px;" onkeydown="if(event.key==='Enter') confirmGeraiPin()" />
+        <input type="password" inputmode="numeric" maxlength="4" id="inpGeraiPin" placeholder="Masukkan 4 digit PIN gerai" style="width:100%; box-sizing:border-box; font-size:15px; font-weight:700; letter-spacing:1px; text-align:center; padding:10px 12px;" onkeydown="if(event.key==='Enter') confirmGeraiPin()" />
         <div id="pinErrorMsg" style="color:#dc2626; font-size:12px; font-weight:700; margin-top:6px; display:none;"></div>
         <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="backToGeraiList()">Ganti Pilihan</button>
@@ -1024,30 +1022,30 @@
     if (!Array.isArray(state.masterKdkmp) || state.masterKdkmp.length === 0) state.masterKdkmp = DEFAULT_KDKMP;
     if (!Array.isArray(state.masterBarang) || state.masterBarang.length === 0) state.masterBarang = DEFAULT_BARANG;
 
+    renderAllPills();
+    renderMasukItemList();
+    renderPoItemList();
+    initRejectForm();
+    evaluateSalesMatch();
+
     if (!state.profile || !state.profile.nama_kdkmp || !state.profile.pin) {
       state.profile = null;
       document.getElementById("dispGeraiTitle").textContent = "Gerai Belum Terverifikasi";
       document.getElementById("dispManagerSub").textContent = "Pilih gerai & masukkan PIN 4 digit";
-      renderAllPills();
       openGeraiModal();
       return;
     }
 
     updateGeraiStrip();
-    renderAllPills();
-    renderMasukItemList();
     renderMasukHistory();
     renderSalesHistory();
-    renderPoItemList();
     renderMyPoTable();
-    initRejectForm();
     renderMyRejectTable();
-    evaluateSalesMatch();
 
     if (SCRIPT_URL) syncFromServer();
   });
 
-async function postToBackend(payload) {
+  async function postToBackend(payload) {
     const enrichedPayload = {
       pin: (state.profile && state.profile.pin) ? state.profile.pin : "",
       ...payload
@@ -1065,7 +1063,13 @@ async function postToBackend(payload) {
       try {
         const res = await fetch(SCRIPT_URL, options);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error("Balasan server tidak valid.");
+        }
         if (json.status !== "success") throw new Error(json.message || "Gagal memproses data di server.");
         return json;
       } catch (err) {
@@ -1089,6 +1093,10 @@ async function postToBackend(payload) {
         map.set(key, {
           ...existing,
           ...item,
+          Status_DO: item.Status_DO || existing.Status_DO || existing.Status_Input_POS || "",
+          Status_Setor: item.Status_Setor || existing.Status_Setor || "",
+          Status_PO: item.Status_PO || existing.Status_PO || "",
+          Status_Retur: item.Status_Retur || existing.Status_Retur || "",
           foto_do_base64: item.foto_do_base64 || existing.Link_Foto_DO || existing.foto_do_base64 || existing.Foto_DO || "",
           foto_struk_base64: item.foto_struk_base64 || existing.Link_Struk_CloseShift || existing.foto_struk_base64 || existing.Foto_Struk || "",
           foto_transfer_base64: item.foto_transfer_base64 || existing.Link_Bukti_Transfer || existing.foto_transfer_base64 || existing.Foto_Transfer || "",
@@ -1102,12 +1110,11 @@ async function postToBackend(payload) {
   }
 
   async function syncFromServer() {
+    if (!state.profile || !state.profile.nama_kdkmp) return;
     const badge = document.getElementById("connBadge");
     try {
       const sep = SCRIPT_URL.includes("?") ? "&" : "?";
-      const kdkmpParam = state.profile && state.profile.nama_kdkmp
-        ? "&kdkmp=" + encodeURIComponent(state.profile.nama_kdkmp)
-        : "";
+      const kdkmpParam = "&kdkmp=" + encodeURIComponent(state.profile.nama_kdkmp);
       const res = await fetch(SCRIPT_URL + sep + "_ts=" + Date.now() + kdkmpParam, {
         method: "GET",
         mode: "cors",
@@ -1135,7 +1142,6 @@ async function postToBackend(payload) {
           localStorage.setItem("kdkmp_master_barang", JSON.stringify(state.masterBarang));
         }
 
-        // Ambil penerimaan_logs (nama sheet resmi di Code.gs)
         const serverMasuk = data.penerimaan_logs || data.masuk_logs || [];
         state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item, idx) =>
           item.ID_Log || item.id || item.ID_DO || `${item.Tanggal_Terima || item.tanggal || item.Tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Kode_Barang || item.kode_barang}_${idx}`
@@ -1274,6 +1280,7 @@ async function postToBackend(payload) {
   }
 
   function updateGeraiStrip() {
+    if (!state.profile) return;
     document.getElementById("dispGeraiTitle").textContent = `${state.profile.nama_kdkmp} (Kec. ${state.profile.kecamatan})`;
     document.getElementById("dispManagerSub").textContent = `Manager: ${state.profile.manager || "-"}`;
     const rejStrip = document.getElementById("rejIdentityStrip");
@@ -1282,7 +1289,7 @@ async function postToBackend(payload) {
     }
   }
 
-let pendingGeraiCandidate = null;
+  let pendingGeraiCandidate = null;
 
   function openGeraiModal() {
     state.modalSelectedKec = "ALL";
@@ -1295,6 +1302,18 @@ let pendingGeraiCandidate = null;
     filterGeraiModal();
     document.getElementById("geraiModal").style.display = "flex";
     setTimeout(() => document.getElementById("modalGeraiSearch").focus(), 120);
+  }
+
+  function closeGeraiModal() {
+    if (!state.profile || !state.profile.pin) return;
+    document.getElementById("geraiModal").style.display = "none";
+  }
+
+  function backToGeraiList() {
+    pendingGeraiCandidate = null;
+    document.getElementById("geraiPinStep").style.display = "none";
+    document.getElementById("geraiPickerStep").style.display = "block";
+    setTimeout(() => document.getElementById("modalGeraiSearch").focus(), 100);
   }
 
   function renderModalKecChips() {
@@ -1313,7 +1332,7 @@ let pendingGeraiCandidate = null;
     filterGeraiModal();
   }
 
-function formatNamaKdkmp(raw) {
+  function formatNamaKdkmp(raw) {
     return String(raw || "")
       .replace(/_/g, " ")
       .replace(/\s+/g, " ")
@@ -1325,7 +1344,6 @@ function formatNamaKdkmp(raw) {
     const q = (document.getElementById("modalGeraiSearch").value || "").toLowerCase().trim();
     const listEl = document.getElementById("modalGeraiList");
 
-    // Jika belum mengetik pencarian DAN belum memilih kecamatan spesifik, jangan tumpahkan 188 baris sekaligus
     if (!q && state.modalSelectedKec === "ALL") {
       const kecList = [...new Set(state.masterKdkmp.map(g => g.Kecamatan).filter(Boolean))].sort();
       listEl.innerHTML = `
@@ -1448,12 +1466,14 @@ function formatNamaKdkmp(raw) {
       updateGeraiStrip();
       document.getElementById("geraiModal").style.display = "none";
 
+      renderMasukItemList();
       renderMasukHistory();
       renderSalesHistory();
       renderPoItemList();
       renderMyPoTable();
       initRejectForm();
       renderMyRejectTable();
+      evaluateSalesMatch();
       if (SCRIPT_URL) syncFromServer();
       showToast("Berhasil masuk: " + state.profile.nama_kdkmp);
     } catch (err) {
@@ -1467,6 +1487,7 @@ function formatNamaKdkmp(raw) {
       btn.textContent = "Verifikasi & Masuk";
     }
   }
+
   function renderPillRowHtml(containerId, items, activeVal, activeClass, handlerName, includeAll) {
     const el = document.getElementById(containerId);
     if (!el) return;
@@ -1965,6 +1986,7 @@ function formatNamaKdkmp(raw) {
   }
 
   function getFilteredMasukLogs() {
+    if (!state.profile) return [];
     const filterSup = state.selectedMasukHistSupplier;
     const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
 
@@ -1983,7 +2005,8 @@ function formatNamaKdkmp(raw) {
       return true;
     }).sort((a, b) => String(b.Tanggal_Terima || b.tanggal || b.Tanggal || "").localeCompare(String(a.Tanggal_Terima || a.tanggal || a.Tanggal || "")));
   }
-function getVerifyStatusLabel(rawStatus, fallbackLabel) {
+
+  function getVerifyStatusLabel(rawStatus, fallbackLabel) {
     const s = String(rawStatus || "").trim();
     if (!s || s === "-") return fallbackLabel || "Menunggu Verifikasi";
     return s;
@@ -2002,6 +2025,7 @@ function getVerifyStatusLabel(rawStatus, fallbackLabel) {
     }
     return `<span class="tag ${cls}">${label}</span>`;
   }
+
   function renderMasukHistory() {
     const logs = getFilteredMasukLogs();
     const filterSup = state.selectedMasukHistSupplier;
@@ -2026,7 +2050,7 @@ function getVerifyStatusLabel(rawStatus, fallbackLabel) {
     if (statQty) statQty.textContent = `${totalUnits.toLocaleString("id-ID")} Unit`;
 
     if (!tbody) return;
-if (logs.length === 0) {
+    if (logs.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:16px;">Belum ada riwayat barang masuk pada periode / supplier ini.</td></tr>`;
       return;
     }
@@ -2121,6 +2145,7 @@ if (logs.length === 0) {
   }
 
   async function submitBarangMasuk() {
+    if (!state.profile || !state.profile.pin) return openGeraiModal();
     const itemsBySupplier = {};
     for (const [code, qty] of Object.entries(state.quantitiesMasuk)) {
       if (!qty || Number(qty) <= 0) continue;
@@ -2178,6 +2203,7 @@ if (logs.length === 0) {
           manager: state.profile.manager,
           supplier: supKey,
           catatan: cat,
+          Status_DO: "Menunggu Validasi",
           Link_Foto_DO: savedLink,
           foto_do_base64: state.photos.fotoDo || savedLink,
           items: groupItems
@@ -2211,6 +2237,7 @@ if (logs.length === 0) {
 
   // TAB 2: LAPORAN SALES + RIWAYAT
   function getFilteredSalesLogs() {
+    if (!state.profile) return [];
     const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.salesLogs || []).filter(log => {
       const gerai = String(log.nama_kdkmp || log.Nama_KDKMP || "").trim().toLowerCase();
@@ -2247,36 +2274,38 @@ if (logs.length === 0) {
 
     if (!tbody) return;
     if (logs.length === 0) {
-   tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:16px;">Belum ada riwayat laporan sales pada periode ini.</td></tr>`;
-   return;
- }
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:16px;">Belum ada riwayat laporan sales pada periode ini.</td></tr>`;
+      return;
+    }
 
- tbody.innerHTML = logs.map((l, idx) => {
-   const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
-   const mode = l.mode_setoran || l.Mode_Setoran || "FULL";
-   const modeLbl = mode === "TUNDA_TF" ? "TF Maks H+2" : (mode === "SUSUL_TF" ? "Susul TF (Maks H+2)" : "Hari H Lunas");
-   const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
-   const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
-   const sel = setor - wajib;
-   const fStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
-   const fTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
-   const hasFoto = isValidPhotoRef(fStruk) || isValidPhotoRef(fTf);
-   const selColor = sel === 0 ? "#059669" : (sel < 0 ? "#dc2626" : "#2563eb");
-   const statusBadge = renderVerifyStatusBadge(l.Status_Setor, "Menunggu Verifikasi");
-   const rowKey = encodeURIComponent(getLogUniqueKey("SALES", l, idx));
-   return `<tr>
-     <td>${tgl}</td>
-     <td><span class="tag ${mode === 'TUNDA_TF' ? 'tag-wait' : 'tag-info'}">${modeLbl}</span></td>
-     <td>${formatRp(wajib)}</td>
-     <td><strong>${formatRp(setor)}</strong></td>
-     <td style="color:${selColor}; font-weight:800;">${sel === 0 ? "Rp 0" : formatRp(sel)}</td>
-     <td>${statusBadge}</td>
-     <td><span class="tag ${hasFoto ? 'tag-ok' : 'tag-wait'}">${hasFoto ? 'Ada Bukti' : 'Tanpa Foto'}</span></td>
-     <td><button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; font-size:11px;" onclick="deleteSingleHistory('SALES', '${rowKey}')">Hapus</button></td>
-   </tr>`;
- }).join("");
-    
+    tbody.innerHTML = logs.map((l, idx) => {
+      const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
+      const mode = l.mode_setoran || l.Mode_Setoran || "FULL";
+      const modeLbl = mode === "TUNDA_TF" ? "TF Maks H+2" : (mode === "SUSUL_TF" ? "Susul TF (Maks H+2)" : "Hari H Lunas");
+      const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
+      const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
+      const sel = setor - wajib;
+      const fStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
+      const fTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
+      const hasFoto = isValidPhotoRef(fStruk) || isValidPhotoRef(fTf);
+      const selColor = sel === 0 ? "#059669" : (sel < 0 ? "#dc2626" : "#2563eb");
+      const statusBadge = renderVerifyStatusBadge(l.Status_Setor, "Menunggu Verifikasi");
+      const rowKey = encodeURIComponent(getLogUniqueKey("SALES", l, idx));
+      return `<tr>
+        <td>${tgl}</td>
+        <td><span class="tag ${mode === 'TUNDA_TF' ? 'tag-wait' : 'tag-info'}">${modeLbl}</span></td>
+        <td>${formatRp(wajib)}</td>
+        <td><strong>${formatRp(setor)}</strong></td>
+        <td style="color:${selColor}; font-weight:800;">${sel === 0 ? "Rp 0" : formatRp(sel)}</td>
+        <td>${statusBadge}</td>
+        <td><span class="tag ${hasFoto ? 'tag-ok' : 'tag-wait'}">${hasFoto ? 'Ada Bukti' : 'Tanpa Foto'}</span></td>
+        <td><button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; font-size:11px;" onclick="deleteSingleHistory('SALES', '${rowKey}')">Hapus</button></td>
+      </tr>`;
+    }).join("");
+  }
+
   async function submitOmsetReport() {
+    if (!state.profile || !state.profile.pin) return openGeraiModal();
     if (!isSalesReadyToUpload()) return showToast("Pastikan foto lengkap dan nominal sesuai!");
     const mode = state.omsetMode;
     const omset = mode === "SUSUL_TF" ? 0 : (Number(document.getElementById("inpOmsetTotal").value) || 0);
@@ -2305,6 +2334,7 @@ if (logs.length === 0) {
       state.salesLogs.push({
         id: "SLS-" + Date.now(),
         ...payload,
+        Status_Setor: "Menunggu Verifikasi",
         Link_Struk_CloseShift: (resp && resp.link_struk) ? resp.link_struk : payload.foto_struk_base64,
         Link_Bukti_Transfer: (resp && resp.link_transfer) ? resp.link_transfer : payload.foto_transfer_base64
       });
@@ -2389,6 +2419,7 @@ if (logs.length === 0) {
   }
 
   async function submitPoReport() {
+    if (!state.profile || !state.profile.pin) return openGeraiModal();
     const itemsToSend = [];
     for (const [code, qty] of Object.entries(state.poQuantities)) {
       if (!qty || Number(qty) <= 0) continue;
@@ -2436,6 +2467,7 @@ if (logs.length === 0) {
   }
 
   function getFilteredPoLogs() {
+    if (!state.profile) return [];
     const filterSup = state.selectedPoHistSupplier;
     const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.poList || []).filter(p => {
@@ -2550,6 +2582,7 @@ if (logs.length === 0) {
   }
 
   async function submitRejectReport() {
+    if (!state.profile || !state.profile.pin) return openGeraiModal();
     if (!state.selectedRejectItem) return showToast("Pilih produk yang mengalami reject!");
 
     const qtyPo = Number(document.getElementById("rejQtyPo").value) || 0;
@@ -2639,6 +2672,7 @@ if (logs.length === 0) {
   }
 
   function getFilteredRejectLogs() {
+    if (!state.profile) return [];
     const filterSup = state.selectedRejectHistSupplier;
     const activeGerai = String(state.profile.nama_kdkmp || "").trim().toLowerCase();
     return (state.rejectLogs || []).filter(r => {
