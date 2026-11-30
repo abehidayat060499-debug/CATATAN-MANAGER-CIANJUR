@@ -1090,10 +1090,10 @@
         map.set(key, {
           ...existing,
           ...item,
-          Status_DO: item.Status_DO || existing.Status_DO || existing.Status_Input_POS || "",
-          Status_Setor: item.Status_Setor || existing.Status_Setor || "",
-          Status_PO: item.Status_PO || existing.Status_PO || "",
-          Status_Retur: item.Status_Retur || existing.Status_Retur || "",
+          Status_DO: existing.Status_Input_POS || existing.Status_DO || item.Status_DO || "",
+          Status_Setor: existing.Status_Setor || existing["Status Setor"] || existing.Status_Setoran || existing["Status Setoran"] || item.Status_Setor || "",
+          Status_PO: existing.Status_PO || item.Status_PO || "",
+          Status_Retur: existing.Status_Retur || item.Status_Retur || "",
           foto_do_base64: extractAnyPhotoUrl(existing, ["Link_Foto_DO", "Link Foto DO", "Foto_DO", "foto_do_base64"]) || item.foto_do_base64 || "",
           foto_struk_base64: extractAnyPhotoUrl(existing, ["Link_Struk_CloseShift", "Link Struk CloseShift", "Link_Struk", "Foto_Struk", "foto_struk_base64"]) || item.foto_struk_base64 || "",
           foto_transfer_base64: extractAnyPhotoUrl(existing, ["Link_Bukti_Transfer", "Link Bukti Transfer", "Link_Transfer", "Foto_Transfer", "foto_transfer_base64"]) || item.foto_transfer_base64 || "",
@@ -1140,8 +1140,8 @@
         }
 
         const serverMasuk = data.penerimaan_logs || data.masuk_logs || [];
-        state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item, idx) =>
-          item.ID_Log || item.id || item.ID_DO || `${item.Tanggal_Terima || item.tanggal || item.Tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Kode_Barang || item.kode_barang}_${idx}`
+        state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item) =>
+          String(item.ID_Log || item.id || item.ID_DO || `${String(item.Tanggal_Terima || item.tanggal || item.Tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Kode_Barang || item.kode_barang || "").trim()}|${Number(item.Jumlah || item.jumlah || 0)}`)
         );
 
         const serverSales = data.omset_logs || data.sales_logs || [];
@@ -2291,7 +2291,7 @@
       const fTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
       const hasFoto = isValidPhotoRef(fStruk) || isValidPhotoRef(fTf);
       const selColor = sel === 0 ? "#059669" : (sel < 0 ? "#dc2626" : "#2563eb");
-      const statusBadge = renderVerifyStatusBadge(l.Status_Setor, "Menunggu Verifikasi");
+      const statusBadge = renderVerifyStatusBadge(l.Status_Setor || l["Status Setor"] || l.Status_Setoran || l["Status Setoran"], "Menunggu Verifikasi");
       const rowKey = encodeURIComponent(getLogUniqueKey("SALES", l, idx));
       return `<tr>
         <td>${tgl}</td>
