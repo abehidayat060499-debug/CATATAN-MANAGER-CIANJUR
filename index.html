@@ -258,16 +258,33 @@
   </div>
 </div>
 
-<div id="geraiModal" class="modal-overlay" onclick="if(event.target===this) closeGeraiModal()">
+<div id="geraiModal" class="modal-overlay" onclick="if(event.target===this && state.profile && state.profile.pin) closeGeraiModal()">
   <div class="modal-sheet">
     <div class="modal-head">
-      <strong style="font-size:15px; color:#0f172a;">Pilih Identitas Gerai KDKMP</strong>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGeraiModal()">Tutup</button>
+      <strong style="font-size:15px; color:#0f172a;">Pilih & Verifikasi PIN Gerai KDKMP</strong>
+      <button type="button" id="btnCloseGeraiModal" class="btn btn-outline btn-sm" onclick="closeGeraiModal()">Tutup</button>
     </div>
     <div class="modal-body">
-      <input type="text" id="modalGeraiSearch" placeholder="Ketik nama desa, KDKMP, atau nama manager..." oninput="filterGeraiModal()" style="margin-bottom:10px; border-color:#2563eb;" />
-      <div class="chip-bar" id="modalKecChips"></div>
-      <div id="modalGeraiList"></div>
+      <div id="geraiPickerStep">
+        <input type="text" id="modalGeraiSearch" placeholder="Ketik nama desa, KDKMP, atau nama manager..." oninput="filterGeraiModal()" style="margin-bottom:10px; border-color:#2563eb;" />
+        <div class="chip-bar" id="modalKecChips"></div>
+        <div id="modalGeraiList"></div>
+      </div>
+
+      <div id="geraiPinStep" style="display:none; padding:6px 2px;">
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:700; color:#1e40af; text-transform:uppercase;">Gerai Dipilih</div>
+          <div style="font-size:15px; font-weight:800; color:#0f172a; margin-top:2px;" id="pinTargetGeraiName">-</div>
+          <div style="font-size:12px; color:#475569; margin-top:2px;" id="pinTargetGeraiSub">-</div>
+        </div>
+        <label>Masukkan PIN Gerai KDKMP</label>
+        <input type="password" inputmode="numeric" maxlength="10" id="inpGeraiPin" placeholder="Masukkan 4-6 digit PIN gerai..." style="font-size:18px; font-weight:800; letter-spacing:4px; text-align:center;" onkeydown="if(event.key==='Enter') confirmGeraiPin()" />
+        <div id="pinErrorMsg" style="color:#dc2626; font-size:12px; font-weight:700; margin-top:6px; display:none;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="backToGeraiList()">Ganti Pilihan</button>
+          <button type="button" id="btnVerifyGeraiPin" class="btn btn-primary btn-sm" onclick="confirmGeraiPin()">Verifikasi & Masuk</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1005,7 +1022,7 @@
     if (!Array.isArray(state.masterKdkmp) || state.masterKdkmp.length === 0) state.masterKdkmp = DEFAULT_KDKMP;
     if (!Array.isArray(state.masterBarang) || state.masterBarang.length === 0) state.masterBarang = DEFAULT_BARANG;
 
-    if (!state.profile || !state.profile.nama_kdkmp) {
+    if (!state.profile || !state.profile.nama_kdkmp || !state.profile.pin) {
       state.profile = {
         kecamatan: state.masterKdkmp[0].Kecamatan,
         nama_kdkmp: state.masterKdkmp[0].Nama_KDKMP,
@@ -1030,13 +1047,17 @@
     if (SCRIPT_URL) syncFromServer();
   });
 
-  async function postToBackend(payload) {
+async function postToBackend(payload) {
+    const enrichedPayload = {
+      pin: (state.profile && state.profile.pin) ? state.profile.pin : "",
+      ...payload
+    };
     const options = {
       method: "POST",
       mode: "cors",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(enrichedPayload)
     };
 
     let lastErr = null;
@@ -1261,8 +1282,14 @@
     }
   }
 
+let pendingGeraiCandidate = null;
+
   function openGeraiModal() {
     state.modalSelectedKec = "ALL";
+    pendingGeraiCandidate = null;
+    document.getElementById("geraiPickerStep").style.display = "block";
+    document.getElementById("geraiPinStep").style.display = "none";
+    document.getElementById("btnCloseGeraiModal").style.display = (state.profile && state.profile.pin) ? "inline-flex" : "none";
     document.getElementById("modalGeraiSearch").value = "";
     renderModalKecChips();
     filterGeraiModal();
@@ -1270,65 +1297,95 @@
     setTimeout(() => document.getElementById("modalGeraiSearch").focus(), 120);
   }
 
-  function closeGeraiModal() { document.getElementById("geraiModal").style.display = "none"; }
-
-  function renderModalKecChips() {
-    const kecs = ["ALL", ...new Set(state.masterKdkmp.map(x => x.Kecamatan))].sort((a, b) => a === "ALL" ? -1 : a.localeCompare(b));
-    document.getElementById("modalKecChips").innerHTML = kecs.map(k => {
-      const label = k === "ALL" ? "Semua Kec." : k;
-      const active = state.modalSelectedKec === k ? "active" : "";
-      return `<button type="button" class="chip ${active}" onclick="selectModalKec('${k}')">${label}</button>`;
-    }).join("");
+  function closeGeraiModal() {
+    if (!state.profile || !state.profile.pin) {
+      return showToast("Pilih gerai dan masukkan PIN terlebih dahulu!");
+    }
+    document.getElementById("geraiModal").style.display = "none";
   }
 
-  function selectModalKec(kec) { state.modalSelectedKec = kec; renderModalKecChips(); filterGeraiModal(); }
-
-  function filterGeraiModal() {
-    const q = document.getElementById("modalGeraiSearch").value.trim().toLowerCase();
-    const list = state.masterKdkmp.filter(g => {
-      const matchKec = state.modalSelectedKec === "ALL" || g.Kecamatan === state.modalSelectedKec;
-      const matchQ = !q || (g.Nama_KDKMP || "").toLowerCase().includes(q) || (g.Kecamatan || "").toLowerCase().includes(q) || (g.Nama_Manager || "").toLowerCase().includes(q);
-      return matchKec && matchQ;
-    });
-
-    const container = document.getElementById("modalGeraiList");
-    if (list.length === 0) {
-      container.innerHTML = `<p style="text-align:center; color:#64748b; font-size:13px;">Tidak ada KDKMP yang cocok.</p>`;
-      return;
-    }
-
-    container.innerHTML = list.map(g => {
-      const isSelected = g.Nama_KDKMP === state.profile.nama_kdkmp ? "selected" : "";
-      const escKec = String(g.Kecamatan || "").replace(/'/g, "\\'");
-      const escKdkmp = String(g.Nama_KDKMP || "").replace(/'/g, "\\'");
-      return `
-        <div class="gerai-option ${isSelected}" onclick="selectGeraiFromModal('${escKec}', '${escKdkmp}')">
-          <div>
-            <div style="font-size:13px; font-weight:800; color:#0f172a;">${g.Nama_KDKMP}</div>
-            <div style="font-size:11px; color:#64748b; margin-top:2px;">Kec. ${g.Kecamatan} • ${g.Nama_Manager || "-"}</div>
-          </div>
-          <span class="tag ${isSelected ? 'tag-ok' : 'tag-info'}">${isSelected ? 'Aktif' : 'Pilih'}</span>
-        </div>
-      `;
-    }).join("");
+  function backToGeraiList() {
+    pendingGeraiCandidate = null;
+    document.getElementById("geraiPinStep").style.display = "none";
+    document.getElementById("geraiPickerStep").style.display = "block";
   }
 
   function selectGeraiFromModal(kec, kdkmp) {
     const found = state.masterKdkmp.find(g => g.Kecamatan === kec && g.Nama_KDKMP === kdkmp);
-    state.profile = { kecamatan: kec, nama_kdkmp: kdkmp, manager: found && found.Nama_Manager ? found.Nama_Manager : "-" };
-    localStorage.setItem("kdkmp_profile", JSON.stringify(state.profile));
-    updateGeraiStrip();
-    closeGeraiModal();
-    renderMasukHistory();
-    renderSalesHistory();
-    renderPoItemList();
-    renderMyPoTable();
-    initRejectForm();
-    renderMyRejectTable();
-    if (SCRIPT_URL) syncFromServer();
-    showToast("Gerai aktif: " + kdkmp);
+    pendingGeraiCandidate = {
+      kecamatan: kec,
+      nama_kdkmp: kdkmp,
+      manager: found && found.Nama_Manager ? found.Nama_Manager : "-"
+    };
+    document.getElementById("pinTargetGeraiName").textContent = pendingGeraiCandidate.nama_kdkmp;
+    document.getElementById("pinTargetGeraiSub").textContent = `Kec. ${pendingGeraiCandidate.kecamatan} • Manager: ${pendingGeraiCandidate.manager}`;
+    document.getElementById("inpGeraiPin").value = "";
+    document.getElementById("pinErrorMsg").style.display = "none";
+    document.getElementById("geraiPickerStep").style.display = "none";
+    document.getElementById("geraiPinStep").style.display = "block";
+    setTimeout(() => document.getElementById("inpGeraiPin").focus(), 100);
   }
 
+  async function confirmGeraiPin() {
+    if (!pendingGeraiCandidate) return;
+    const pinVal = document.getElementById("inpGeraiPin").value.trim();
+    const errEl = document.getElementById("pinErrorMsg");
+    const btn = document.getElementById("btnVerifyGeraiPin");
+
+    if (!pinVal) {
+      errEl.textContent = "Masukkan PIN gerai terlebih dahulu.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Memeriksa PIN...";
+    errEl.style.display = "none";
+
+    try {
+      if (SCRIPT_URL) {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "cors",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "VERIFY_PIN",
+            nama_kdkmp: pendingGeraiCandidate.nama_kdkmp,
+            pin: pinVal
+          })
+        });
+        const json = await res.json();
+        if (json.status !== "success") {
+          throw new Error(json.message || "PIN gerai tidak sesuai.");
+        }
+        if (json.manager) pendingGeraiCandidate.manager = json.manager;
+      }
+
+      state.profile = {
+        ...pendingGeraiCandidate,
+        pin: pinVal
+      };
+      localStorage.setItem("kdkmp_profile", JSON.stringify(state.profile));
+      updateGeraiStrip();
+      document.getElementById("geraiModal").style.display = "none";
+
+      renderMasukHistory();
+      renderSalesHistory();
+      renderPoItemList();
+      renderMyPoTable();
+      initRejectForm();
+      renderMyRejectTable();
+      if (SCRIPT_URL) syncFromServer();
+      showToast("Berhasil masuk: " + state.profile.nama_kdkmp);
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Verifikasi & Masuk";
+    }
+  }
   function renderPillRowHtml(containerId, items, activeVal, activeClass, handlerName, includeAll) {
     const el = document.getElementById(containerId);
     if (!el) return;
