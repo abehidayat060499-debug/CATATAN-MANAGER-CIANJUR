@@ -1418,7 +1418,6 @@ function formatNamaKdkmp(raw) {
       if (SCRIPT_URL) {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          mode: "cors",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
@@ -1427,7 +1426,16 @@ function formatNamaKdkmp(raw) {
             pin: pinVal
           })
         });
-        const json = await res.json();
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status + " saat menghubungi server.");
+        }
+        const rawText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error("Balasan server tidak valid (cek deployment Web App & akses Anyone).");
+        }
         if (json.status !== "success") {
           throw new Error(json.message || "PIN gerai tidak sesuai.");
         }
@@ -1451,7 +1459,10 @@ function formatNamaKdkmp(raw) {
       if (SCRIPT_URL) syncFromServer();
       showToast("Berhasil masuk: " + state.profile.nama_kdkmp);
     } catch (err) {
-      errEl.textContent = err.message;
+      const msg = (err && err.message) ? err.message : String(err);
+      errEl.textContent = msg === "Failed to fetch"
+        ? "Gagal terhubung ke server (cek koneksi internet, ad-blocker/VPN, atau status deploy Apps Script)."
+        : msg;
       errEl.style.display = "block";
     } finally {
       btn.disabled = false;
