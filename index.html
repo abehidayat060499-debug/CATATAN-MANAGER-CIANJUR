@@ -1050,34 +1050,31 @@
       pin: (state.profile && state.profile.pin) ? state.profile.pin : "",
       ...payload
     };
-    const options = {
+    const res = await fetch(SCRIPT_URL, {
       method: "POST",
       mode: "cors",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(enrichedPayload)
-    };
-
-    let lastErr = null;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const res = await fetch(SCRIPT_URL, options);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawText = await res.text();
-        let json;
-        try {
-          json = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error("Balasan server tidak valid.");
-        }
-        if (json.status !== "success") throw new Error(json.message || "Gagal memproses data di server.");
-        return json;
-      } catch (err) {
-        lastErr = err;
-        if (attempt < 2) await new Promise(r => setTimeout(r, 700));
-      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rawText = await res.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (_) {
+      throw new Error("Balasan server tidak valid.");
     }
-    throw lastErr || new Error("Koneksi ke server pusat terputus.");
+    if (json.status !== "success") throw new Error(json.message || "Gagal memproses data di server.");
+    return json;
+  }
+
+  function extractAnyPhotoUrl(obj, keys) {
+    if (!obj) return "";
+    for (const k of keys) {
+      if (isValidPhotoRef(obj[k])) return String(obj[k]).trim();
+    }
+    return "";
   }
 
   function mergeLogsById(localArr, serverArr, keyBuilder) {
@@ -1097,12 +1094,12 @@
           Status_Setor: item.Status_Setor || existing.Status_Setor || "",
           Status_PO: item.Status_PO || existing.Status_PO || "",
           Status_Retur: item.Status_Retur || existing.Status_Retur || "",
-          foto_do_base64: item.foto_do_base64 || existing.Link_Foto_DO || existing.foto_do_base64 || existing.Foto_DO || "",
-          foto_struk_base64: item.foto_struk_base64 || existing.Link_Struk_CloseShift || existing.foto_struk_base64 || existing.Foto_Struk || "",
-          foto_transfer_base64: item.foto_transfer_base64 || existing.Link_Bukti_Transfer || existing.foto_transfer_base64 || existing.Foto_Transfer || "",
-          foto_reject_base64: item.foto_reject_base64 || existing.Foto_Reject_Base64 || existing.foto_reject_base64 || existing.Foto_Reject || ""
+          foto_do_base64: extractAnyPhotoUrl(existing, ["Link_Foto_DO", "Link Foto DO", "Foto_DO", "foto_do_base64"]) || item.foto_do_base64 || "",
+          foto_struk_base64: extractAnyPhotoUrl(existing, ["Link_Struk_CloseShift", "Link Struk CloseShift", "Link_Struk", "Foto_Struk", "foto_struk_base64"]) || item.foto_struk_base64 || "",
+          foto_transfer_base64: extractAnyPhotoUrl(existing, ["Link_Bukti_Transfer", "Link Bukti Transfer", "Link_Transfer", "Foto_Transfer", "foto_transfer_base64"]) || item.foto_transfer_base64 || "",
+          foto_reject_base64: extractAnyPhotoUrl(existing, ["Foto_Reject_Base64", "Link_Foto_Reject", "Link Foto Reject", "Foto_Reject", "foto_reject_base64"]) || item.foto_reject_base64 || ""
         });
-      } else {
+      } else if (!SCRIPT_URL) {
         map.set(key, item);
       }
     });
@@ -1148,9 +1145,14 @@
         );
 
         const serverSales = data.omset_logs || data.sales_logs || [];
-        state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item, idx) =>
-          item.ID_Log || item.id || item.ID_Sales || `${item.Tanggal || item.tanggal}_${item.Nama_KDKMP || item.nama_kdkmp}_${item.Mode_Setoran || item.mode_setoran}_${idx}`
-        );
+        state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item) => {
+          const tgl = String(item.Tanggal || item.tanggal || "").slice(0, 10);
+          const gerai = String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase();
+          const mode = String(item.Mode_Setoran || item.mode_setoran || "FULL").trim();
+          const omset = Number(item.Nominal_Omset ?? item.nominal_omset ?? 0);
+          const tf = Number(item.Nominal_Transfer ?? item.nominal_transfer ?? 0);
+          return `${tgl}|${gerai}|${mode}|${omset}|${tf}`;
+        });
 
         state.poList = data.po_list || [];
         state.rejectLogs = mergeLogsById(state.rejectLogs, data.reject_logs || [], (r, i) =>
