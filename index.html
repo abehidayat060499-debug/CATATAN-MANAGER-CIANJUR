@@ -998,7 +998,7 @@
     return new Date(Date.now() - daysAgo * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
+  document.addEventListener("DOMContentLoaded", () => {
     const today = getTodayWib();
     const currentMonth = today.slice(0, 7);
 
@@ -1016,8 +1016,8 @@
     document.getElementById("poTanggal").value = tomorrow;
 
     const badge = document.getElementById("connBadge");
-    if (SCRIPT_URL) {
-      badge.textContent = "Menyambung ASR...";
+    if (badge) {
+      badge.textContent = SCRIPT_URL ? "Menunggu PIN Gerai" : "Sandbox Lokal";
       badge.className = "badge-status status-sandbox";
     }
 
@@ -1025,17 +1025,15 @@
     if (!Array.isArray(state.masterBarang) || state.masterBarang.length === 0) state.masterBarang = DEFAULT_BARANG;
 
     if (!state.profile || !state.profile.nama_kdkmp || !state.profile.pin) {
-      state.profile = {
-        kecamatan: state.masterKdkmp[0].Kecamatan,
-        nama_kdkmp: state.masterKdkmp[0].Nama_KDKMP,
-        manager: state.masterKdkmp[0].Nama_Manager
-      };
-      updateGeraiStrip();
+      state.profile = null;
+      document.getElementById("dispGeraiTitle").textContent = "Gerai Belum Terverifikasi";
+      document.getElementById("dispManagerSub").textContent = "Pilih gerai & masukkan PIN 4 digit";
+      renderAllPills();
       openGeraiModal();
-    } else {
-      updateGeraiStrip();
+      return;
     }
 
+    updateGeraiStrip();
     renderAllPills();
     renderMasukItemList();
     renderMasukHistory();
