@@ -278,7 +278,7 @@
           <div style="font-size:12px; color:#475569; margin-top:2px;" id="pinTargetGeraiSub">-</div>
         </div>
         <label>Masukkan PIN Gerai KDKMP</label>
-        <input type="password" inputmode="numeric" maxlength="10" id="inpGeraiPin" placeholder="Masukkan 4-6 digit PIN gerai..." style="font-size:18px; font-weight:800; letter-spacing:4px; text-align:center;" onkeydown="if(event.key==='Enter') confirmGeraiPin()" />
+       <input type="password" inputmode="numeric" maxlength="4" id="inpGeraiPin" placeholder="Masukkan 4 digit PIN gerai" style="width:100%; box-sizing:border-box; font-size:15px; font-weight:700; letter-spacing:1px; text-align:center; padding:10px 12px;" onkeydown="if(event.key==='Enter') confirmGeraiPin()" />
         <div id="pinErrorMsg" style="color:#dc2626; font-size:12px; font-weight:700; margin-top:6px; display:none;"></div>
         <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="backToGeraiList()">Ganti Pilihan</button>
@@ -1313,32 +1313,71 @@ let pendingGeraiCandidate = null;
     filterGeraiModal();
   }
 
+function formatNamaKdkmp(raw) {
+    return String(raw || "")
+      .replace(/_/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase();
+  }
+
   function filterGeraiModal() {
     const q = (document.getElementById("modalGeraiSearch").value || "").toLowerCase().trim();
     const listEl = document.getElementById("modalGeraiList");
+
+    // Jika belum mengetik pencarian DAN belum memilih kecamatan spesifik, jangan tumpahkan 188 baris sekaligus
+    if (!q && state.modalSelectedKec === "ALL") {
+      const kecList = [...new Set(state.masterKdkmp.map(g => g.Kecamatan).filter(Boolean))].sort();
+      listEl.innerHTML = `
+        <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; padding:14px; text-align:center; margin-top:4px;">
+          <div style="font-size:13px; font-weight:700; color:#1e293b;">Cari Nama Desa / KDKMP / Manager</div>
+          <div style="font-size:12px; color:#64748b; margin-top:3px;">Ketik di kolom pencarian di atas, atau pilih <b>Kecamatan</b> di bawah ini (${state.masterKdkmp.length} gerai tersedia):</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px;">
+            ${kecList.map(k => `
+              <button type="button" onclick="setModalKec('${String(k).replace(/'/g, "\\'")}')" style="background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px; cursor:pointer;">
+                Kec. ${k}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const filtered = state.masterKdkmp.filter(g => {
       const matchKec = state.modalSelectedKec === "ALL" || g.Kecamatan === state.modalSelectedKec;
-      const text = `${g.Kecamatan} ${g.Nama_KDKMP} ${g.Nama_Manager || ""}`.toLowerCase();
+      const cleanName = formatNamaKdkmp(g.Nama_KDKMP).toLowerCase();
+      const text = `${g.Kecamatan} ${g.Nama_KDKMP} ${cleanName} ${g.Nama_Manager || ""}`.toLowerCase();
       return matchKec && (!q || text.includes(q));
     });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; font-size:12.5px;">Gerai tidak ditemukan.</div>`;
+      listEl.innerHTML = `<div style="text-align:center; padding:22px; color:#64748b; font-size:13px; background:#f8fafc; border-radius:10px;">Gerai tidak ditemukan. Coba kata kunci lain.</div>`;
       return;
     }
 
-    listEl.innerHTML = filtered.map(g => `
-      <div class="gerai-item" onclick="selectGeraiFromModal('${String(g.Kecamatan || "").replace(/'/g, "\\'")}', '${String(g.Nama_KDKMP || "").replace(/'/g, "\\'")}')">
-        <div class="gerai-item-title">${g.Nama_KDKMP}</div>
-        <div class="gerai-item-sub">Kec. ${g.Kecamatan} • Manager: ${g.Nama_Manager || "-"}</div>
+    listEl.innerHTML = `
+      <div style="font-size:11.5px; color:#64748b; margin:4px 0 8px 2px;">Menampilkan <b>${filtered.length}</b> gerai KDKMP:</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${filtered.map(g => `
+          <div onclick="selectGeraiFromModal('${String(g.Kecamatan || "").replace(/'/g, "\\'")}', '${String(g.Nama_KDKMP || "").replace(/'/g, "\\'")}')"
+               style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #2563eb; border-radius:10px; padding:11px 13px; cursor:pointer; box-shadow:0 1px 2px rgba(15,23,42,0.04);"
+               onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#93c5fd';"
+               onmouseout="this.style.background='#ffffff'; this.style.borderColor='#e2e8f0'; this.style.borderLeftColor='#2563eb';">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.3;">${formatNamaKdkmp(g.Nama_KDKMP)}</div>
+              <div style="font-size:12px; color:#475569; margin-top:3px;">
+                <span style="background:#f1f5f9; color:#334155; font-weight:600; padding:1px 6px; border-radius:5px; font-size:11px;">Kec. ${g.Kecamatan}</span>
+                <span style="margin-left:4px;">• Manager: <b>${g.Nama_Manager || "-"}</b></span>
+              </div>
+            </div>
+            <div style="flex-shrink:0; background:#eff6ff; color:#1d4ed8; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px;">
+              Pilih →
+            </div>
+          </div>
+        `).join("")}
       </div>
-    `).join("");
-  }
-
-  function backToGeraiList() {
-    pendingGeraiCandidate = null;
-    document.getElementById("geraiPinStep").style.display = "none";
-    document.getElementById("geraiPickerStep").style.display = "block";
+    `;
   }
 
   function selectGeraiFromModal(kec, kdkmp) {
