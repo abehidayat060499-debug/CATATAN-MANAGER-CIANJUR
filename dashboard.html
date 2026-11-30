@@ -121,7 +121,7 @@
     <div style="font-size:11px; font-weight:800; color:#1d4ed8; letter-spacing:0.6px;">PT AGRINAS PANGAN NUSANTARA</div>
     <h2 style="margin:6px 0 4px; font-size:19px; color:#0f172a;">Dashboard Pusat ASR</h2>
     <p style="margin:0; font-size:12.5px; color:#64748b;">Masukkan PIN Admin Operasional KDKMP Cianjur</p>
-    <input type="password" id="pinInput" class="pin-input" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••" oninput="if(this.value.trim().length===6) checkPin()" onkeyup="if(event.key==='Enter') checkPin()" />
+    <input type="password" id="pinInput" class="pin-input" maxlength="10" autocomplete="off" placeholder="•••••••" oninput="if(this.value.trim().toUpperCase()==='ASR2026') checkPin()" onkeyup="if(event.key==='Enter') checkPin()" />
     <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:14px;" onclick="checkPin()">Buka Dashboard ASR</button>
   </div>
 </div>
@@ -274,8 +274,9 @@
     <div class="panel-head">
       <h3 class="panel-title">Log Penerimaan Barang Masuk (DO) & Validasi Input POS</h3>
       <div class="panel-actions">
+        <button type="button" id="btnBulkDo" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('DO', 'Sudah Input POS')">✓ Validasi DO Terpilih (0)</button>
         <select id="fltStatusDo" onchange="renderMasukTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Status POS</option>
+          <option value="ALL">Semua Status DO</option>
           <option value="Belum Input POS">Belum Input POS</option>
           <option value="Sudah Input POS">Sudah Input POS</option>
         </select>
@@ -287,13 +288,14 @@
       <table>
         <thead>
           <tr>
+            <th style="width:34px; text-align:center;"><input type="checkbox" id="chkAllDO" onchange="toggleSelectAll('DO', this.checked)" title="Pilih Semua DO" /></th>
             <th>Tanggal</th>
             <th>Kecamatan & Gerai KDKMP</th>
             <th>Nama Barang</th>
             <th>Jumlah</th>
             <th>Supplier</th>
             <th>Foto DO</th>
-            <th>Status POS ASR</th>
+            <th>Status DO / POS ASR</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -306,6 +308,12 @@
     <div class="panel-head">
       <h3 class="panel-title">Validasi Omset Sales & Bukti Setoran Transfer</h3>
       <div class="panel-actions">
+        <button type="button" id="btnBulkSetor" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('SETOR', 'Terverifikasi ASR')">✓ Validasi Setor Terpilih (0)</button>
+        <select id="fltStatusSetor" onchange="renderSalesTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
+          <option value="ALL">Semua Status Setor</option>
+          <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+          <option value="Terverifikasi ASR">Terverifikasi ASR</option>
+        </select>
         <button type="button" class="btn btn-success" onclick="exportTabToPng('sales')">Export Foto WA (PNG)</button>
         <button type="button" class="btn btn-dark" onclick="exportTabToPdf('sales')">Export Laporan PDF</button>
       </div>
@@ -314,6 +322,7 @@
       <table>
         <thead>
           <tr>
+            <th style="width:34px; text-align:center;"><input type="checkbox" id="chkAllSETOR" onchange="toggleSelectAll('SETOR', this.checked)" title="Pilih Semua Setoran" /></th>
             <th>Tanggal / Shift</th>
             <th>Kecamatan & Gerai</th>
             <th>Omset Struk</th>
@@ -321,7 +330,8 @@
             <th>Selisih</th>
             <th>Rekening Tujuan</th>
             <th>Bukti Foto (Struk & Setor)</th>
-            <th>Status & Catatan</th>
+            <th>Status Verifikasi & Catatan</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="tbodySales"></tbody>
@@ -333,6 +343,8 @@
     <div class="panel-head">
       <h3 class="panel-title">Pengajuan Perencanaan PO & Persetujuan ASR</h3>
       <div class="panel-actions">
+        <button type="button" id="btnBulkPoApprove" class="btn btn-success" style="display:none;" onclick="runBulkVerify('PO', 'Disetujui ASR')">✓ Setujui PO Terpilih (0)</button>
+        <button type="button" id="btnBulkPoDo" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('PO', 'DO Terbit')">🚚 Terbitkan DO Terpilih (0)</button>
         <select id="fltStatusPo" onchange="renderPoTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
           <option value="ALL">Semua Status PO</option>
           <option value="Diajukan">Diajukan</option>
@@ -347,6 +359,7 @@
       <table>
         <thead>
           <tr>
+            <th style="width:34px; text-align:center;"><input type="checkbox" id="chkAllPO" onchange="toggleSelectAll('PO', this.checked)" title="Pilih Semua PO" /></th>
             <th>Target Kirim</th>
             <th>Kecamatan & Gerai</th>
             <th>Nama Barang</th>
@@ -365,6 +378,7 @@
     <div class="panel-head">
       <h3 class="panel-title" style="color:var(--danger);">Laporan Produk Reject & Selisih Penerimaan Barang</h3>
       <div class="panel-actions">
+        <button type="button" id="btnBulkReject" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('REJECT', 'Selesai Diganti')">✓ Selesaikan Retur Terpilih (0)</button>
         <select id="fltStatusReject" onchange="renderRejectTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
           <option value="ALL">Semua Status Reject</option>
           <option value="PENDING">Menunggu Verifikasi / Retur</option>
@@ -378,6 +392,7 @@
       <table>
         <thead>
           <tr>
+            <th style="width:34px; text-align:center;"><input type="checkbox" id="chkAllREJECT" onchange="toggleSelectAll('REJECT', this.checked)" title="Pilih Semua Reject" /></th>
             <th>Tanggal</th>
             <th>Kecamatan & Gerai</th>
             <th>Manager</th>
@@ -395,13 +410,12 @@
       </table>
     </div>
   </div>
-</div>
 
 <div id="toast" class="toast"></div>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfCK5cs_vIUUEUfSTlUamHoyy1mxGiHu76hwbegsyA76sOFAnlFvjAY7f-P_RqdUFOjA/exec";
-  const ADMIN_PIN = "123456";
+  const ADMIN_PIN = "ASR2026";
 
   const SYNC_COOLDOWN_MS = 15000;
   const FETCH_TIMEOUT_MS = 20000;
@@ -559,9 +573,10 @@
   });
 
   function checkPin() {
-    const val = document.getElementById("pinInput").value.trim();
+    const val = document.getElementById("pinInput").value.trim().toUpperCase();
     if (val === ADMIN_PIN) {
       sessionStorage.setItem("asr_unlocked", "1");
+      sessionStorage.setItem("asr_admin_pin", val);
       document.getElementById("pinGate").style.display = "none";
       loadAllData(false);
     } else {
@@ -939,67 +954,189 @@
     }).join("");
   }
 
+  let selectedIds = { DO: new Set(), SETOR: new Set(), PO: new Set(), REJECT: new Set() };
+
+  function toggleRowSelect(target, id, checked) {
+    const cleanId = String(id || "").trim();
+    if (!cleanId) return;
+    if (checked) selectedIds[target].add(cleanId);
+    else selectedIds[target].delete(cleanId);
+    updateBulkActionButtons();
+  }
+
+  function toggleSelectAll(target, checked) {
+    const checkboxes = document.querySelectorAll('.row-chk[data-target="' + target + '"]');
+    checkboxes.forEach(function(cb) {
+      cb.checked = checked;
+      const id = cb.getAttribute("data-id");
+      if (checked && id) selectedIds[target].add(id);
+      else if (id) selectedIds[target].delete(id);
+    });
+    updateBulkActionButtons();
+  }
+
+  function updateBulkActionButtons() {
+    const cDo = selectedIds.DO.size;
+    const btnDo = document.getElementById("btnBulkDo");
+    if (btnDo) {
+      btnDo.style.display = cDo > 0 ? "inline-flex" : "none";
+      btnDo.textContent = "✓ Validasi DO Terpilih (" + cDo + ")";
+    }
+
+    const cSetor = selectedIds.SETOR.size;
+    const btnSetor = document.getElementById("btnBulkSetor");
+    if (btnSetor) {
+      btnSetor.style.display = cSetor > 0 ? "inline-flex" : "none";
+      btnSetor.textContent = "✓ Validasi Setor Terpilih (" + cSetor + ")";
+    }
+
+    const cPo = selectedIds.PO.size;
+    const btnPoApp = document.getElementById("btnBulkPoApprove");
+    const btnPoDo = document.getElementById("btnBulkPoDo");
+    if (btnPoApp && btnPoDo) {
+      btnPoApp.style.display = cPo > 0 ? "inline-flex" : "none";
+      btnPoDo.style.display = cPo > 0 ? "inline-flex" : "none";
+      btnPoApp.textContent = "✓ Setujui PO Terpilih (" + cPo + ")";
+      btnPoDo.textContent = "🚚 Terbitkan DO Terpilih (" + cPo + ")";
+    }
+
+    const cRej = selectedIds.REJECT.size;
+    const btnRej = document.getElementById("btnBulkReject");
+    if (btnRej) {
+      btnRej.style.display = cRej > 0 ? "inline-flex" : "none";
+      btnRej.textContent = "✓ Selesaikan Retur Terpilih (" + cRej + ")";
+    }
+  }
+
+  async function runBulkVerify(target, newStatus, singleId) {
+    const ids = singleId ? [String(singleId).trim()] : Array.from(selectedIds[target] || []);
+    if (!ids.length) return showToast("Pilih minimal 1 data terlebih dahulu.");
+
+    // Optimistic UI update: langsung perbarui tampilan lokal seketika
+    const idSet = new Set(ids);
+    if (target === "DO") {
+      db.penerimaan.forEach(function(r) {
+        if (idSet.has(String(r.ID_Log).trim())) { r.Status_DO = newStatus; r.Status_Input_POS = newStatus; }
+      });
+      try { localStorage.setItem("kdkmp_penerimaan_logs", JSON.stringify(db.penerimaan)); } catch (_) {}
+    } else if (target === "SETOR") {
+      db.omset.forEach(function(r) {
+        if (idSet.has(String(r.ID_Log).trim())) r.Status_Setor = newStatus;
+      });
+      try { localStorage.setItem("kdkmp_omset_logs", JSON.stringify(db.omset)); } catch (_) {}
+    } else if (target === "PO") {
+      db.po_list.forEach(function(r) {
+        if (idSet.has(String(r.ID_PO).trim())) r.Status_PO = newStatus;
+      });
+      try { localStorage.setItem("kdkmp_po_list", JSON.stringify(db.po_list)); } catch (_) {}
+    } else if (target === "REJECT") {
+      db.rejects.forEach(function(r) {
+        if (idSet.has(String(r.ID_Reject).trim())) r.Status_Retur = newStatus;
+      });
+      try { localStorage.setItem("kdkmp_reject_logs", JSON.stringify(db.rejects)); } catch (_) {}
+    }
+
+    if (!singleId) {
+      selectedIds[target].clear();
+      const chkAll = document.getElementById("chkAll" + target);
+      if (chkAll) chkAll.checked = false;
+    } else {
+      selectedIds[target].delete(String(singleId).trim());
+    }
+
+    renderAllTabs();
+    showToast("Menyimpan verifikasi (" + ids.length + " data) ke server ASR...");
+
+    if (SCRIPT_URL) {
+      try {
+        const pin = sessionStorage.getItem("asr_admin_pin") || ADMIN_PIN;
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "BULK_VERIFY",
+            admin_pin: pin,
+            target: target,
+            ids: ids,
+            new_status: newStatus
+          })
+        });
+        const raw = await res.text();
+        const json = parseAppsScriptResponse(raw);
+        showToast("✓ Tersimpan di Google Sheets: " + (json.updated || ids.length) + " data → " + newStatus);
+      } catch (err) {
+        console.warn("Gagal bulk verify:", err);
+        showToast("Gagal simpan ke server: " + (err.message || err));
+      }
+    }
+  }
+
+  function getDoStatus(r) {
+    return String(r.Status_DO || r.Status_Input_POS || "Belum Input POS").trim();
+  }
+
+  function getSetorStatus(r) {
+    return String(r.Status_Setor || "Menunggu Verifikasi").trim();
+  }
+
   function renderMasukTab() {
     const f = getGlobalFilters();
     const stFilter = document.getElementById("fltStatusDo").value;
     const rows = db.penerimaan.filter(function(r) {
       if (!matchGlobalRow(r, "Tanggal_Terima", f)) return false;
-      if (stFilter !== "ALL" && (r.Status_Input_POS || "Belum Input POS") !== stFilter) return false;
+      if (stFilter !== "ALL" && getDoStatus(r) !== stFilter) return false;
       return true;
     });
     viewCache.masuk = rows;
     const tbody = document.getElementById("tbodyMasuk");
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">Belum ada data barang masuk pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">Belum ada data barang masuk pada filter ini.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function(r) {
-      const isDone = r.Status_Input_POS === "Sudah Input POS";
+      const st = getDoStatus(r);
+      const isDone = st === "Sudah Input POS" || st === "Terverifikasi ASR";
+      const idLog = String(r.ID_Log || "").trim();
+      const checked = selectedIds.DO.has(idLog) ? "checked" : "";
       const doProofId = registerProof(getDoPhoto(r), "Surat Jalan DO • " + r.Nama_KDKMP + " (" + r.Nama_Barang + ")");
       return '<tr>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="DO" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect(\'DO\', \'' + idLog + '\', this.checked)" /></td>' +
         '<td>' + normDate(r.Tanggal_Terima) + '</td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + r.Nama_Barang + '</strong></td>' +
         '<td><strong>+' + Number(r.Jumlah || 0).toLocaleString("id-ID") + ' ' + r.Satuan + '</strong></td>' +
         '<td>' + (r.Supplier || "-") + '</td>' +
         '<td>' + (doProofId ? '<button type="button" class="proof-link" onclick="openProofById(\'' + doProofId + '\')">Lihat Foto DO</button>' : '<span style="font-size:11px; color:#94a3b8;">Tanpa Foto</span>') + '</td>' +
-        '<td><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '">' + (r.Status_Input_POS || "Belum Input POS") + '</span></td>' +
-        '<td>' + (isDone ? "✓ Valid" : '<button type="button" class="btn btn-primary btn-sm" onclick="markDoPosDone(\'' + r.ID_Log + '\')">Validasi Input POS</button>') + '</td>' +
+        '<td><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '">' + st + '</span></td>' +
+        '<td>' + (isDone ? "✓ Valid" : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'DO\', \'Sudah Input POS\', \'' + idLog + '\')">Validasi DO</button>') + '</td>' +
       '</tr>';
     }).join("");
-  }
-
-  async function markDoPosDone(idLog) {
-    const idx = db.penerimaan.findIndex(function(x) { return String(x.ID_Log).trim() === String(idLog).trim(); });
-    if (idx >= 0) db.penerimaan[idx].Status_Input_POS = "Sudah Input POS";
-    try { localStorage.setItem("kdkmp_penerimaan_logs", JSON.stringify(db.penerimaan)); } catch (_) {}
-    renderAllTabs();
-    showToast("Status DO divalidasi: Sudah Input POS");
-    if (SCRIPT_URL) {
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "UPDATE_POS_STATUS", id_log: idLog, status_pos: "Sudah Input POS" })
-        });
-      } catch (e) { console.warn(e); }
-    }
+    updateBulkActionButtons();
   }
 
   function renderSalesTab() {
     const f = getGlobalFilters();
-    const rows = db.omset.filter(function(r) { return matchGlobalRow(r, "Tanggal", f); });
+    const stFilter = document.getElementById("fltStatusSetor").value;
+    const rows = db.omset.filter(function(r) {
+      if (!matchGlobalRow(r, "Tanggal", f)) return false;
+      if (stFilter !== "ALL" && getSetorStatus(r) !== stFilter) return false;
+      return true;
+    });
     viewCache.sales = rows;
     const tbody = document.getElementById("tbodySales");
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">Belum ada laporan omset & setoran pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Belum ada laporan omset & setoran pada filter ini.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function(r) {
       const om = Number(r.Nominal_Omset) || 0;
       const tf = Number(r.Nominal_Transfer) || 0;
       const selisih = om - tf;
+      const st = getSetorStatus(r);
+      const isDone = st === "Terverifikasi ASR";
+      const idLog = String(r.ID_Log || "").trim();
+      const checked = selectedIds.SETOR.has(idLog) ? "checked" : "";
       const strukId = registerProof(getStrukPhoto(r), "Struk Close Shift • " + r.Nama_KDKMP + " (" + normDate(r.Tanggal) + ")");
       const tfId = registerProof(getTransferPhoto(r), "Bukti Setor / Transfer • " + r.Nama_KDKMP + " (" + formatRp(tf) + ")");
 
@@ -1010,16 +1147,19 @@
       proofHtml += '</div>';
 
       return '<tr class="' + (selisih > 0 ? "row-alert" : "") + '">' +
-        '<td><strong>' + normDate(r.Tanggal) + '</strong><br><span style="font-size:11px; color:#64748b;">' + (r.Shift || "-") + '</span></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="SETOR" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect(\'SETOR\', \'' + idLog + '\', this.checked)" /></td>' +
+        '<td><strong>' + normDate(r.Tanggal) + '</strong><br><span style="font-size:11px; color:#64748b;">' + (r.Mode_Setoran || r.Shift || "-") + '</span></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + formatRp(om) + '</strong></td>' +
         '<td><strong style="color:#059669;">' + formatRp(tf) + '</strong></td>' +
         '<td><span class="badge ' + (selisih === 0 ? "b-ok" : "b-no") + '">' + (selisih === 0 ? "Lunas" : formatRp(selisih)) + '</span></td>' +
         '<td style="font-size:11.5px;">' + (r.Metode_Rekening || "-") + '</td>' +
         '<td>' + proofHtml + '</td>' +
-        '<td style="font-size:11.5px; max-width:210px;">' + (r.Catatan || "-") + '</td>' +
+        '<td style="font-size:11.5px; max-width:210px;"><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '" style="margin-bottom:4px;">' + st + '</span><br>' + (r.Catatan || "-") + '</td>' +
+        '<td>' + (isDone ? "✓ Valid" : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'SETOR\', \'Terverifikasi ASR\', \'' + idLog + '\')">Validasi Setor</button>') + '</td>' +
       '</tr>';
     }).join("");
+    updateBulkActionButtons();
   }
 
   function renderPoTab() {
@@ -1041,13 +1181,16 @@
     viewCache.po = rows;
     const tbody = document.getElementById("tbodyPo");
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">Belum ada pengajuan PO pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">Belum ada pengajuan PO pada filter ini.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function(r) {
       const st = r.Status_PO || "Diajukan";
       const cls = st === "Disetujui ASR" ? "b-ok" : (st === "DO Terbit" ? "b-info" : "b-warn");
+      const idPo = String(r.ID_PO || "").trim();
+      const checked = selectedIds.PO.has(idPo) ? "checked" : "";
       return '<tr>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="PO" data-id="' + idPo + '" ' + checked + ' onchange="toggleRowSelect(\'PO\', \'' + idPo + '\', this.checked)" /></td>' +
         '<td><strong>' + normDate(r.Tanggal_Kebutuhan) + '</strong></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + r.Nama_Barang + '</strong></td>' +
@@ -1055,30 +1198,13 @@
         '<td>' + (r.Supplier || "-") + '</td>' +
         '<td><span class="badge ' + cls + '">' + st + '</span></td>' +
         '<td><div style="display:flex; gap:4px;">' +
-          (st === "Diajukan" ? '<button type="button" class="btn btn-success btn-sm" onclick="updatePoStatus(\'' + r.ID_PO + '\', \'Disetujui ASR\')">Setujui</button>' : "") +
-          (st === "Disetujui ASR" ? '<button type="button" class="btn btn-primary btn-sm" onclick="updatePoStatus(\'' + r.ID_PO + '\', \'DO Terbit\')">Terbitkan DO</button>' : "") +
+          (st === "Diajukan" ? '<button type="button" class="btn btn-success btn-sm" onclick="runBulkVerify(\'PO\', \'Disetujui ASR\', \'' + idPo + '\')">Setujui</button>' : "") +
+          (st === "Disetujui ASR" ? '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'PO\', \'DO Terbit\', \'' + idPo + '\')">Terbitkan DO</button>' : "") +
           (st === "DO Terbit" ? '<span style="font-size:11px; color:#059669; font-weight:800;">✓ Selesai</span>' : "") +
         '</div></td>' +
       '</tr>';
     }).join("");
-  }
-
-  async function updatePoStatus(idPo, newStatus) {
-    const idx = db.po_list.findIndex(function(x) { return String(x.ID_PO).trim() === String(idPo).trim(); });
-    if (idx >= 0) db.po_list[idx].Status_PO = newStatus;
-    try { localStorage.setItem("kdkmp_po_list", JSON.stringify(db.po_list)); } catch (_) {}
-    renderAllTabs();
-    showToast("Status PO diperbarui: " + newStatus);
-    if (SCRIPT_URL) {
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "UPDATE_PO_STATUS", id_po: idPo, status_baru: newStatus })
-        });
-      } catch (e) { console.warn(e); }
-    }
+    updateBulkActionButtons();
   }
 
   function renderRejectTab() {
@@ -1094,7 +1220,7 @@
     viewCache.rejects = rows;
     const tbody = document.getElementById("tbodyReject");
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:20px; color:#64748b;">Belum ada laporan produk reject pada filter ini.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b;">Belum ada laporan produk reject pada filter ini.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function(r) {
@@ -1108,8 +1234,11 @@
 
       const st = r.Status_Retur || "Menunggu Verifikasi ASR";
       const isDone = st === "Selesai Diganti";
+      const idRej = String(r.ID_Reject || "").trim();
+      const checked = selectedIds.REJECT.has(idRej) ? "checked" : "";
       const qKirim = Number(r.Qty_Kirim || r.Qty_PO || 0);
       return '<tr class="' + (isDone ? "" : "row-alert") + '">' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="REJECT" data-id="' + idRej + '" ' + checked + ' onchange="toggleRowSelect(\'REJECT\', \'' + idRej + '\', this.checked)" /></td>' +
         '<td><strong>' + normDate(r.Tanggal_Kejadian) + '</strong></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td>' + (r.Manager || "-") + '</td>' +
@@ -1122,28 +1251,11 @@
         '<td>' + imgCell + '</td>' +
         '<td>' + (isDone
           ? '<span class="badge b-ok">✓ Selesai Diganti</span>'
-          : '<span class="badge b-no" style="margin-bottom:5px;">' + st + '</span><br><button type="button" class="btn btn-primary btn-sm" onclick="markRejectDone(\'' + r.ID_Reject + '\')">Tandai Selesai Retur</button>') +
+          : '<span class="badge b-no" style="margin-bottom:5px;">' + st + '</span><br><button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'REJECT\', \'Selesai Diganti\', \'' + idRej + '\')">Tandai Selesai Retur</button>') +
         '</td>' +
       '</tr>';
     }).join("");
-  }
-
-  async function markRejectDone(idReject) {
-    const idx = (db.rejects || []).findIndex(function(x) { return String(x.ID_Reject).trim() === String(idReject).trim(); });
-    if (idx >= 0) db.rejects[idx].Status_Retur = "Selesai Diganti";
-    try { localStorage.setItem("kdkmp_reject_logs", JSON.stringify(db.rejects)); } catch (_) {}
-    renderAllTabs();
-    showToast("Status retur barang reject diperbarui: Selesai Diganti");
-    if (SCRIPT_URL) {
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "UPDATE_REJECT_STATUS", id_reject: idReject, status_retur: "Selesai Diganti" })
-        });
-      } catch (e) { console.warn(e); }
-    }
+    updateBulkActionButtons();
   }
 
   function updateKpiCards() {
@@ -1152,7 +1264,7 @@
     document.getElementById("kpiPatuh").textContent = lengkap + " / " + patuhList.length;
 
     const doList = viewCache.masuk;
-    const doPending = doList.filter(function(r) { return (r.Status_Input_POS || "Belum Input POS") === "Belum Input POS"; }).length;
+    const doPending = doList.filter(function(r) { return getDoStatus(r) === "Belum Input POS"; }).length;
     document.getElementById("kpiDo").textContent = doList.length + " DO";
     document.getElementById("kpiDoPending").textContent = doPending + " belum input POS";
 
