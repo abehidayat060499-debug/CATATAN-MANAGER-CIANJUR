@@ -912,6 +912,51 @@
   </div>
 </div>
 
+<div id="ttdPickerModal" class="modal-overlay" style="z-index:10065;" onclick="if(event.target===this) closeTtdPickerModal()">
+  <div class="modal-sheet" style="max-width:440px;">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:#0f172a;">Pengaturan Penanda Tangan PDF BA</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeTtdPickerModal()">Tutup</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.45;">
+        Pilih pihak pendamping yang menandatangani Berita Acara selain <strong>Manager Gerai</strong>:
+      </div>
+
+      <label>Pihak Pendamping (Kolom Kiri)</label>
+      <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;" id="ttdRoleOptions">
+        <button type="button" class="bank-pill active" data-role="PENGURUS" onclick="selectTtdRole('PENGURUS')">
+          1. Pengurus KDKMP (Ketua / Sekretaris / Bendahara)
+        </button>
+        <button type="button" class="bank-pill" data-role="PENGAWAS" onclick="selectTtdRole('PENGAWAS')">
+          2. Pengawas KDKMP
+        </button>
+        <button type="button" class="bank-pill" data-role="ASR" onclick="selectTtdRole('ASR')">
+          3. Admin Operasional ASR Cianjur
+        </button>
+        <button type="button" class="bank-pill" data-role="CUSTOM" onclick="selectTtdRole('CUSTOM')">
+          4. Jabatan / Pihak Lainnya (Custom)
+        </button>
+      </div>
+
+      <div id="wrapTtdCustomTitle" style="display:none; margin-bottom:10px;">
+        <label>Jabatan Penanda Tangan (Kiri)</label>
+        <input type="text" id="inpTtdCustomTitle" placeholder="Contoh: Kepala Desa / Koordinator Lapangan" />
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label>Nama Lengkap Penanda Tangan (Opsional)</label>
+        <input type="text" id="inpTtdSignerName" placeholder="Kosongkan jika ingin garis titik-titik (........)" />
+        <div style="font-size:11px; color:#64748b; margin-top:4px;">Jika diisi, nama akan langsung tercetak di kolom tanda tangan PDF.</div>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%; font-size:14px;" onclick="confirmAndGeneratePdf()">
+        Lanjut Cetak / Download PDF BA
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="pngRenderStage"></div>
 <div id="toast" class="toast"></div>
 
@@ -972,6 +1017,8 @@
     activeRunOcr: true,
     camStream: null,
     selectedRejectItem: null,
+    ttdConfig: safeLoadStorage("kdkmp_ttd_config", { role: "PENGURUS", customTitle: "", signerName: "" }),
+    pendingPdfModule: null,
     lastPngPages: [],
     lastPngDataUrl: "",
     lastPngFilename: "Laporan_BA_KDKMP.png",
@@ -3859,11 +3906,83 @@
     await downloadAllPngPages(false);
   }
 
-  // EXPORT PDF BERITA ACARA RESMI
-  async function exportReportPdf(moduleType) {
+  // PENGATURAN PENANDA TANGAN PDF BERITA ACARA
+  function getTtdLeftInfo() {
+    const cfg = state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
+    const geraiName = (state.profile && state.profile.nama_kdkmp) ? state.profile.nama_kdkmp : "KDKMP";
+    let topLabel = "Mengetahui / Menyetujui,";
+    let roleTitle = `Pengurus ${geraiName}`;
+
+    if (cfg.role === "PENGURUS") {
+      topLabel = "Mengetahui / Menyetujui,";
+      roleTitle = `Pengurus ${geraiName}`;
+    } else if (cfg.role === "PENGAWAS") {
+      topLabel = "Mengetahui / Mengawasi,";
+      roleTitle = `Pengawas ${geraiName}`;
+    } else if (cfg.role === "ASR") {
+      topLabel = "Mengetahui / Verifikasi Pusat,";
+      roleTitle = "Admin Operasional ASR Cianjur";
+    } else if (cfg.role === "CUSTOM") {
+      topLabel = "Mengetahui / Menyetujui,";
+      roleTitle = (cfg.customTitle || "").trim() || `Pengurus ${geraiName}`;
+    }
+
+    const cleanName = (cfg.signerName || "").trim();
+    const signatureLine = cleanName
+      ? `<strong>( ${cleanName} )</strong>`
+      : `( ........................................ )`;
+
+    return { topLabel, roleTitle, signatureLine };
+  }
+
+  function selectTtdRole(role) {
+    if (!state.ttdConfig) state.ttdConfig = { role: "PENGURUS", customTitle: "", signerName: "" };
+    state.ttdConfig.role = role;
+    document.querySelectorAll("#ttdRoleOptions .bank-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-role") === role);
+    });
+    document.getElementById("wrapTtdCustomTitle").style.display = role === "CUSTOM" ? "block" : "none";
+  }
+
+  function exportReportPdf(moduleType) {
     const ba = buildBeritaAcaraInnerHtml(moduleType, false);
     if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
 
+    state.pendingPdfModule = moduleType;
+    const cfg = state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
+    selectTtdRole(cfg.role || "PENGURUS");
+    document.getElementById("inpTtdCustomTitle").value = cfg.customTitle || "";
+    document.getElementById("inpTtdSignerName").value = cfg.signerName || "";
+    document.getElementById("ttdPickerModal").style.display = "flex";
+  }
+
+  function closeTtdPickerModal() {
+    document.getElementById("ttdPickerModal").style.display = "none";
+  }
+
+  function confirmAndGeneratePdf() {
+    const moduleType = state.pendingPdfModule;
+    if (!moduleType) return closeTtdPickerModal();
+
+    state.ttdConfig = {
+      role: (state.ttdConfig && state.ttdConfig.role) ? state.ttdConfig.role : "PENGURUS",
+      customTitle: document.getElementById("inpTtdCustomTitle").value.trim(),
+      signerName: document.getElementById("inpTtdSignerName").value.trim()
+    };
+    try {
+      localStorage.setItem("kdkmp_ttd_config", JSON.stringify(state.ttdConfig));
+    } catch (_) {}
+
+    closeTtdPickerModal();
+    executeExportReportPdf(moduleType);
+  }
+
+  // EXPORT PDF BERITA ACARA RESMI
+  async function executeExportReportPdf(moduleType) {
+    const ba = buildBeritaAcaraInnerHtml(moduleType, false);
+    if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
+
+    const ttdLeft = getTtdLeftInfo();
     const printWin = window.open("", "_blank");
     if (!printWin) return alert("Izinkan pop-up browser untuk mencetak / menyimpan PDF Berita Acara.");
 
@@ -3940,10 +4059,10 @@
 
         <div class="ttd-wrap">
           <div class="ttd-box">
-            <div>Mengetahui / Verifikasi Pusat,</div>
-            <div style="font-weight:bold;">Admin Operasional ASR Cianjur</div>
+            <div>${ttdLeft.topLabel}</div>
+            <div style="font-weight:bold;">${ttdLeft.roleTitle}</div>
             <div class="ttd-space"></div>
-            <div>( ........................................ )</div>
+            <div>${ttdLeft.signatureLine}</div>
           </div>
           <div class="ttd-box">
             <div>Cianjur, ${formatDateIndo(getTodayWib())}</div>
