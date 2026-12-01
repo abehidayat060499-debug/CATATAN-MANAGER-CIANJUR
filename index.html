@@ -43,6 +43,9 @@
     .nav-btn.sarpras-tab.active { color: #0f766e; border-bottom-color: #0f766e; background: #f0fdfa; }
     .subview-btn.active-teal { background: #fff; color: #0f766e; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
     .opt-pill.active-teal { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .sarpras-scroll-box { max-height: 360px; overflow-y: auto; border: 1.5px solid #99f6e4; border-radius: 10px; padding: 6px 10px; background: #ffffff; -webkit-overflow-scrolling: touch; }
+    .sarpras-scroll-box::-webkit-scrollbar { width: 6px; }
+    .sarpras-scroll-box::-webkit-scrollbar-thumb { background: #5eead4; border-radius: 999px; }
     .token-extra-box { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 9px; padding: 9px 10px; margin-top: 8px; }
     .btn-copy-mini { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; border-radius: 5px; padding: 2px 7px; font-size: 10px; font-weight: 800; cursor: pointer; margin-left: 4px; }
 
@@ -951,7 +954,7 @@
         </div>
 
         <div style="margin-top:10px;">
-          <label>Foto Bukti Fisik / Struk Token (Opsional, Masuk ke PDF &amp; PNG BA)</label>
+          <label>Foto Bukti Fisik / Struk Token (Wajib untuk Simpan &amp; BA)</label>
           <div class="photo-box" style="border-color:#5eead4; background:#f0fdfa;">
             <div class="photo-btn-row">
               <button type="button" class="btn-cam" style="background:#0f766e;" onclick="triggerPhotoCapture('fotoSarpras', true, false)">Ambil Foto Bukti</button>
@@ -974,9 +977,23 @@
           <span id="sarprasCountBadge" style="font-size:12px; color:#0f766e;">0 item diisi</span>
         </div>
         <div style="margin-bottom:8px;">
+          <label>Filter Kategori (Geser ke samping)</label>
+          <div class="pill-scroll-row" id="sarprasCategoryPills"></div>
+        </div>
+        <div style="margin-bottom:8px;">
           <input type="text" id="searchSarprasItem" placeholder="Cari nama item sarpras / inventaris..." oninput="renderSarprasItemList()" />
         </div>
-        <div id="sarprasItemListContainer"></div>
+        <div class="sarpras-scroll-box">
+          <div id="sarprasItemListContainer"></div>
+        </div>
+        <div id="sarprasQcQuickBanner" style="margin-top:10px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:9px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:11.5px; color:#115e59; line-height:1.4;">
+            <strong>Sudah pernah input jumlah awal aset?</strong><br>Gunakan menu <strong>Cek QC</strong> untuk update penyusutan / kerusakan berkala (misal lampu mati).
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="border-color:#0f766e; color:#0f766e; white-space:nowrap;" onclick="switchSubView('sarpras', 'HISTORY'); selectSarprasHistJenis('SARPRAS');">
+            Buka Cek QC Aset →
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1221,6 +1238,7 @@
     rejectSubView: "INPUT",
     sarprasSubView: "INPUT",
     sarprasMode: "SARPRAS",
+    selectedSarprasCategory: "ALL",
     selectedSarprasHistJenis: "ALL",
     sarprasQuantities: {},
     sarprasTokenExtras: {},
@@ -1936,12 +1954,13 @@
       btnEl.disabled = false;
     } else if (state.activeTab === "tab-sarpras") {
       const count = getFilledSarprasCount();
+      const hasPhoto = Boolean(state.photos.fotoSarpras);
       const isAset = state.sarprasMode === "SARPRAS";
       lblEl.textContent = isAset ? "Sarpras (Aset Gerai)" : "Inventaris & Token";
-      valEl.textContent = `${count} item diisi`;
+      valEl.textContent = hasPhoto ? `${count} item • Foto siap` : `${count} item • Foto belum ada`;
       btnEl.className = "btn btn-teal";
-      btnEl.textContent = isAset ? "Simpan Data Sarpras" : "Simpan Inventaris";
-      btnEl.disabled = false;
+      btnEl.textContent = !hasPhoto ? "Upload Foto Bukti Dulu" : (isAset ? "Simpan Data Sarpras" : "Simpan Inventaris");
+      btnEl.disabled = !hasPhoto || count === 0;
     }
   }
 
@@ -2056,6 +2075,7 @@
       prevEl.style.display = "inline-block";
 
       if (targetKey === "fotoStruk" || targetKey === "fotoTransfer") evaluateSalesMatch();
+      if (targetKey === "fotoSarpras" && state.activeTab === "tab-sarpras") updateFloatingBar();
 
       if (runOcr && ui.ocr) {
         const ocrCanvas = buildHighContrastCanvas(img);
@@ -3116,6 +3136,7 @@
 
   function setSarprasMode(mode) {
     state.sarprasMode = mode;
+    state.selectedSarprasCategory = "ALL";
     const isAset = mode === "SARPRAS";
     document.getElementById("modeSarprasAset").className = isAset ? "type-pill active-stock" : "type-pill";
     document.getElementById("modeSarprasInv").className = !isAset ? "type-pill active-in" : "type-pill";
@@ -3123,11 +3144,36 @@
     document.getElementById("sarprasListTitle").textContent = isAset
       ? "Daftar Item Sarpras (Aset Sekali Kirim)"
       : "Daftar Inventaris Habis Pakai & Token";
+    const qcBanner = document.getElementById("sarprasQcQuickBanner");
+    if (qcBanner) qcBanner.style.display = isAset ? "flex" : "none";
     document.getElementById("sarprasModeHint").innerHTML = isAset
-      ? "<strong>Mode Sarpras (Aset Tetap):</strong> Untuk mencatat aset gerai sekali kirim (AC, Lampu, Kursi, Rak, Mesin POS, dll.) guna kontrol kualitas &amp; penyusutan fisik."
+      ? "<strong>Mode Sarpras (Aset Tetap):</strong> Untuk mencatat aset gerai sekali kirim (AC, Lampu, Kursi, Rak, Mesin POS, dll.) guna kontrol kualitas &amp; penyusutan fisik. Setelah input awal, lakukan cek kondisi berkala (QC) lewat tab Riwayat &amp; QC."
       : "<strong>Mode Inventaris Operasional:</strong> Untuk barang habis pakai berulang (Kertas Struk Thermal, Kertas Label, Kertas 3-Ply) serta <strong>Top Up Token Listrik (Rp + kWh)</strong>.";
+    renderSarprasCategoryPills();
     renderSarprasItemList();
     updateSarprasCount();
+  }
+
+  function renderSarprasCategoryPills() {
+    const el = document.getElementById("sarprasCategoryPills");
+    if (!el) return;
+    const modeItems = getFilteredSarprasMaster();
+    const cats = [...new Set(modeItems.map(it => String(it.Kategori || "").trim()).filter(Boolean))];
+    if (state.selectedSarprasCategory !== "ALL" && !cats.includes(state.selectedSarprasCategory)) {
+      state.selectedSarprasCategory = "ALL";
+    }
+    const list = ["ALL", ...cats];
+    el.innerHTML = list.map(cat => {
+      const escCat = cat.replace(/'/g, "\\'");
+      const label = cat === "ALL" ? "Semua Kategori" : cat;
+      return `<button type="button" class="opt-pill ${state.selectedSarprasCategory === cat ? 'active-teal' : ''}" onclick="selectSarprasCategory('${escCat}')">${label}</button>`;
+    }).join("");
+  }
+
+  function selectSarprasCategory(cat) {
+    state.selectedSarprasCategory = cat;
+    renderSarprasCategoryPills();
+    renderSarprasItemList();
   }
 
   function getFilteredSarprasMaster() {
@@ -3141,25 +3187,29 @@
   }
 
   function renderSarprasItemList() {
+    renderSarprasCategoryPills();
     const container = document.getElementById("sarprasItemListContainer");
     if (!container) return;
 
     const query = (document.getElementById("searchSarprasItem")?.value || "").toLowerCase().trim();
-    const masterFiltered = getFilteredSarprasMaster().filter(it =>
-      !query ||
-      String(it.Nama_Item || "").toLowerCase().includes(query) ||
-      String(it.Kategori || "").toLowerCase().includes(query)
-    );
+    const activeCat = String(state.selectedSarprasCategory || "ALL").trim().toLowerCase();
+    const masterFiltered = getFilteredSarprasMaster().filter(it => {
+      const matchCat = activeCat === "all" || String(it.Kategori || "").trim().toLowerCase() === activeCat;
+      const matchQ = !query ||
+        String(it.Nama_Item || "").toLowerCase().includes(query) ||
+        String(it.Kategori || "").toLowerCase().includes(query);
+      return matchCat && matchQ;
+    });
 
     if (masterFiltered.length === 0) {
-      container.innerHTML = `<p style="font-size:13px; color:#64748b; text-align:center; padding:12px;">Belum ada item aktif untuk kategori <strong>${state.sarprasMode}</strong> di sheet <code>master_sarpras_inventaris</code>.</p>`;
+      container.innerHTML = `<p style="font-size:13px; color:#64748b; text-align:center; padding:12px;">Tidak ada item aktif untuk filter kategori / pencarian ini.</p>`;
       updateSarprasCount();
       return;
     }
 
     container.innerHTML = masterFiltered.map(it => {
       const code = String(it.Kode_Item || "").trim();
-      const escCode = code.replace(/'/g, "\'");
+      const escCode = code.replace(/'/g, "\\'");
       const isToken = isTokenCurrencyItem(it);
       const val = state.sarprasQuantities[code] !== undefined ? state.sarprasQuantities[code] : "";
       const numVal = Number(val) || 0;
@@ -3308,6 +3358,15 @@
     if (itemsToSend.length === 0) {
       return showToast("Isi minimal 1 item Sarpras / Inventaris terlebih dahulu!");
     }
+    if (!state.photos.fotoSarpras) {
+      return showToast("Wajib ambil / pilih foto bukti fisik atau struk token sebelum menyimpan!");
+    }
+
+    const btn = document.getElementById("floatSubmitBtn");
+    if (btn.dataset.submitting === "1") return;
+    btn.dataset.submitting = "1";
+    btn.disabled = true;
+    btn.textContent = "Menyimpan Data...";
 
     const tgl = document.getElementById("sarprasTanggal").value;
     const payload = {
@@ -3322,10 +3381,6 @@
       foto_base64: state.photos.fotoSarpras,
       items: itemsToSend
     };
-
-    const btn = document.getElementById("floatSubmitBtn");
-    btn.disabled = true;
-    btn.textContent = "Menyimpan Data...";
 
     try {
       let resp = null;
@@ -3365,22 +3420,12 @@
       } catch (_) {}
 
       const detailSummary = itemsToSend.map(it => {
-        if (isTokenCurrencyItem(it)) {
+        if (isTokenCurrencyItem({ Nama_Item: it.nama_item, Satuan: it.satuan })) {
           const kwhTxt = it.jumlah_kwh > 0 ? ` (${it.jumlah_kwh.toLocaleString("id-ID")} kWh)` : "";
           return `• ${it.nama_item}: <strong>${formatRp(it.jumlah)}${kwhTxt}</strong>`;
         }
         return `• ${it.nama_item}: <strong>${it.jumlah.toLocaleString("id-ID")} ${it.satuan}</strong> (${it.kondisi})`;
       });
-
-      showSuccessConfirmation(
-        state.sarprasMode === "SARPRAS" ? "Data Aset Sarpras Tersimpan!" : "Data Inventaris & Token Tersimpan!",
-        "Catatan telah masuk ke Google Sheets dan siap dicetak menjadi Berita Acara.",
-        [
-          `<strong>Gerai:</strong> ${formatNamaKdkmp(state.profile.nama_kdkmp)}`,
-          `<strong>Tanggal:</strong> ${tgl}`,
-          ...detailSummary
-        ]
-      );
 
       activeMaster.forEach(m => {
         const c = String(m.Kode_Item || "").trim();
@@ -3394,10 +3439,22 @@
 
       renderSarprasItemList();
       renderSarprasHistory();
+
+      showSuccessConfirmation(
+        state.sarprasMode === "SARPRAS" ? "Data Aset Sarpras Tersimpan!" : "Data Inventaris & Token Tersimpan!",
+        "Catatan telah masuk ke sistem pusat dan siap dicetak menjadi Berita Acara.",
+        [
+          `<strong>Gerai:</strong> ${formatNamaKdkmp(state.profile.nama_kdkmp)}`,
+          `<strong>Tanggal:</strong> ${tgl}`,
+          ...detailSummary
+        ]
+      );
+
       if (SCRIPT_URL) syncFromServer();
     } catch (err) {
       alert("Gagal menyimpan data Sarpras & Inventaris: " + err.message);
     } finally {
+      delete btn.dataset.submitting;
       btn.disabled = false;
       updateFloatingBar();
     }
@@ -3506,14 +3563,14 @@
         const kCls = lowK.includes("berat") || lowK.includes("mati") ? "tag-err" : (lowK.includes("ringan") || lowK.includes("servis") ? "tag-wait" : "tag-ok");
         statusHtml = `<span class="tag ${kCls}">${kondisi}</span>${r.Keterangan && r.Keterangan !== "-" ? `<div style="font-size:10.5px; color:#475569; margin-top:2px; white-space:normal; max-width:160px;">${r.Keterangan}</div>` : ""}`;
       } else {
-        const escTok = tokenRef.replace(/'/g, "\'");
+        const escTok = tokenRef.replace(/'/g, "\\'");
         statusHtml = (tokenRef && tokenRef !== "-")
           ? `<span style="font-family:monospace; font-size:11px; font-weight:700;">${tokenRef}</span><button type="button" class="btn-copy-mini" onclick="copyTokenText('${escTok}')">Salin</button>`
           : `<span style="font-size:11px; color:#475569;">${r.Keterangan || "Diterima"}</span>`;
       }
 
       const rowKey = encodeURIComponent(getLogUniqueKey("SARPRAS", r, idx));
-      const escId = String(r.ID_Log || r.id || "").replace(/'/g, "\'");
+      const escId = String(r.ID_Log || r.id || "").replace(/'/g, "\\'");
       const qcBtn = (isAset && escId)
         ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; border-color:#0f766e; color:#0f766e; margin-right:4px;" onclick="openQcSarprasModal('${escId}')">Cek QC</button>`
         : "";
@@ -4441,7 +4498,7 @@
           <div style="margin-top:14px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
             <div style="background:#1e3a8a; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
               <strong>SUB-TABEL B: PENERIMAAN INVENTARIS OPERASIONAL &amp; TOKEN LISTRIK</strong>
-              <span>Total: <strong>${invRows.length} Transaksi</strong></span>
+              <span>Total: <strong>${invRows.length} Pencatatan</strong></span>
             </div>
             <table style="width:100%; border-collapse:collapse; font-size:11px;">
               <thead>
@@ -4490,7 +4547,7 @@
         summaryBoxes: [
           { label: "Aset Sarpras Tercatat", value: `${sarprasRows.length} Item (${rusakCount} Perlu Servis)` },
           { label: "Total Top Up Token PLN", value: tokenSummaryVal },
-          { label: "Transaksi Inventaris Lain", value: `${invRows.filter(x => !isTokenCurrencyItem(x)).length} Penerimaan` }
+          { label: "Pencatatan Inventaris Lain", value: `${invRows.filter(x => !isTokenCurrencyItem(x)).length} Penerimaan` }
         ],
         tablesHtml,
         photoCards,
