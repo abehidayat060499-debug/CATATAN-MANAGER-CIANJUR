@@ -1357,11 +1357,11 @@
 
   function updateGeraiStrip() {
     if (!state.profile) return;
-    document.getElementById("dispGeraiTitle").textContent = `${state.profile.nama_kdkmp} (Kec. ${state.profile.kecamatan})`;
+    document.getElementById("dispGeraiTitle").textContent = `${formatNamaKdkmp(state.profile.nama_kdkmp)} (Kec. ${state.profile.kecamatan})`;
     document.getElementById("dispManagerSub").textContent = `Manager: ${state.profile.manager || "-"}`;
     const rejStrip = document.getElementById("rejIdentityStrip");
     if (rejStrip) {
-      rejStrip.innerHTML = `<strong>Identitas Pelapor (Otomatis dari Sistem):</strong><br>Gerai: <strong>${state.profile.nama_kdkmp}</strong> • Kec. <strong>${state.profile.kecamatan}</strong> • Manager: <strong>${state.profile.manager || "-"}</strong>`;
+      rejStrip.innerHTML = `<strong>Identitas Pelapor (Otomatis dari Sistem):</strong><br>Gerai: <strong>${formatNamaKdkmp(state.profile.nama_kdkmp)}</strong> • Kec. <strong>${state.profile.kecamatan}</strong> • Manager: <strong>${state.profile.manager || "-"}</strong>`;
     }
   }
 
@@ -1481,7 +1481,7 @@
       nama_kdkmp: kdkmp,
       manager: found && found.Nama_Manager ? found.Nama_Manager : "-"
     };
-    document.getElementById("pinTargetGeraiName").textContent = pendingGeraiCandidate.nama_kdkmp;
+    document.getElementById("pinTargetGeraiName").textContent = formatNamaKdkmp(pendingGeraiCandidate.nama_kdkmp);
     document.getElementById("pinTargetGeraiSub").textContent = `Kec. ${pendingGeraiCandidate.kecamatan} • Manager: ${pendingGeraiCandidate.manager}`;
     document.getElementById("inpGeraiPin").value = "";
     document.getElementById("pinErrorMsg").style.display = "none";
@@ -2295,7 +2295,7 @@
       showSuccessConfirmation(
         "Barang Masuk (DO) Tersimpan!",
         "Data penerimaan barang telah masuk ke sistem ASR sesuai supplier resminya.",
-        [`<strong>Gerai:</strong> ${state.profile.nama_kdkmp}`, `<strong>Tanggal:</strong> ${tgl}`, `<strong>Supplier:</strong> ${supplierKeys.join(", ")}`, ...allSentDetails]
+        [`<strong>Gerai:</strong> ${formatNamaKdkmp(state.profile.nama_kdkmp)}`, `<strong>Tanggal:</strong> ${tgl}`, `<strong>Supplier:</strong> ${supplierKeys.join(", ")}`, ...allSentDetails]
       );
 
       state.quantitiesMasuk = {}; state.photos.fotoDo = "";
@@ -2418,7 +2418,7 @@
         localStorage.setItem("kdkmp_sales_logs", JSON.stringify(state.salesLogs.slice(-120)));
       } catch (e) {}
 
-      showSuccessConfirmation("Laporan Sales Berhasil Diupload!", "Bukti foto dan nominal sales telah tersimpan.", [`<strong>Gerai:</strong> ${payload.nama_kdkmp}`, `<strong>Tanggal:</strong> ${payload.tanggal}`, `<strong>Omset / TF:</strong> ${formatRp(omset)} / ${formatRp(tf)}`]);
+      showSuccessConfirmation("Laporan Sales Berhasil Diupload!", "Bukti foto dan nominal sales telah tersimpan.", [`<strong>Gerai:</strong> ${formatNamaKdkmp(payload.nama_kdkmp)}`, `<strong>Tanggal:</strong> ${payload.tanggal}`, `<strong>Omset / TF:</strong> ${formatRp(omset)} / ${formatRp(tf)}`]);
       state.photos.fotoStruk = ""; state.photos.fotoTransfer = "";
       document.getElementById("prevFotoStruk").style.display = "none"; document.getElementById("prevFotoTransfer").style.display = "none";
       document.getElementById("infoFotoStruk").textContent = ""; document.getElementById("infoFotoTransfer").textContent = "";
@@ -2534,7 +2534,7 @@
         });
       });
       localStorage.setItem("kdkmp_po_list", JSON.stringify(state.poList));
-      showSuccessConfirmation("Pengajuan PO Terkirim!", "Rencana kebutuhan barang telah masuk ke antrean approval pusat ASR.", [`<strong>Gerai:</strong> ${payload.nama_kdkmp}`, `<strong>Target Kirim:</strong> ${payload.tanggal_kebutuhan}`, ...itemsToSend.map(i => `• [${i.supplier}] ${i.nama_barang}: <strong>${i.jumlah_po} ${i.satuan}</strong>`)]);
+      showSuccessConfirmation("Pengajuan PO Terkirim!", "Rencana kebutuhan barang telah masuk ke antrean approval pusat ASR.", [`<strong>Gerai:</strong> ${formatNamaKdkmp(payload.nama_kdkmp)}`, `<strong>Target Kirim:</strong> ${payload.tanggal_kebutuhan}`, ...itemsToSend.map(i => `• [${i.supplier}] ${i.nama_barang}: <strong>${i.jumlah_po} ${i.satuan}</strong>`)]);
       state.poQuantities = {}; document.getElementById("poCatatan").value = "";
       renderPoItemList(); renderMyPoTable();
       if (SCRIPT_URL) syncFromServer();
@@ -2770,7 +2770,7 @@
         "Laporan Produk Reject Terkirim!",
         "Data dan foto bukti barang reject telah masuk ke Dashboard Pusat ASR.",
         [
-          `<strong>Gerai:</strong> ${payload.nama_kdkmp} (Kec. ${payload.kecamatan})`,
+          `<strong>Gerai:</strong> ${formatNamaKdkmp(payload.nama_kdkmp)} (Kec. ${payload.kecamatan})`,
           `<strong>Manager:</strong> ${payload.manager}`,
           `<strong>Supplier:</strong> ${payload.supplier}`,
           `<strong>Produk:</strong> ${payload.nama_barang}`,
@@ -2994,7 +2994,7 @@
     }
 
     const periodeText = getPeriodLabel(prefix);
-    const confirmMsg = `PERINGATAN: Anda akan menghapus SEMUA (${filteredRows.length} baris) riwayat ${labelMap[moduleType]} untuk gerai ${state.profile.nama_kdkmp} pada periode ${periodeText}${supplierFilter !== "ALL" ? ` (Supplier: ${supplierFilter})` : ""}.\n\nData juga akan dihapus dari Google Sheets. Lanjutkan?`;
+    const confirmMsg = `PERINGATAN: Anda akan menghapus SEMUA (${filteredRows.length} baris) riwayat ${labelMap[moduleType]} untuk gerai ${formatNamaKdkmp(state.profile.nama_kdkmp)} pada periode ${periodeText}${supplierFilter !== "ALL" ? ` (Supplier: ${supplierFilter})` : ""}.\n\nData juga akan dihapus dari Google Sheets. Lanjutkan?`;
     if (!confirm(confirmMsg)) return;
 
     const keysToDelete = new Set(filteredRows.map((item, idx) => getLogUniqueKey(moduleType, item, idx)));
@@ -3139,7 +3139,7 @@
 
   // BERITA ACARA BUILDER
   function buildBeritaAcaraInnerHtml(moduleType, isForPng) {
-    const gerai = state.profile.nama_kdkmp;
+    const gerai = formatNamaKdkmp(state.profile.nama_kdkmp);
 
     if (moduleType === "MASUK") {
       const logs = getFilteredMasukLogs();
@@ -3652,7 +3652,7 @@
             <div style="font-size:10.5px; font-weight:700; letter-spacing:0.8px; opacity:0.88;">PT AGRINAS PANGAN NUSANTARA — KDKMP CIANJUR</div>
             <div style="font-size:16.5px; font-weight:800; margin-top:3px;">${ba.title}</div>
             <div style="font-size:11.5px; margin-top:4px; opacity:0.95;">
-              <strong>${state.profile.nama_kdkmp}</strong> (Kec. ${state.profile.kecamatan}) • Manager: ${state.profile.manager || "-"}
+              <strong>${formatNamaKdkmp(state.profile.nama_kdkmp)}</strong> (Kec. ${state.profile.kecamatan}) • Manager: ${state.profile.manager || "-"}
             </div>
           </div>
           <div style="background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800; white-space:nowrap;">
@@ -3909,7 +3909,7 @@
   // PENGATURAN PENANDA TANGAN PDF BERITA ACARA
   function getTtdLeftInfo() {
     const cfg = state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
-    const geraiName = (state.profile && state.profile.nama_kdkmp) ? state.profile.nama_kdkmp : "KDKMP";
+    const geraiName = (state.profile && state.profile.nama_kdkmp) ? formatNamaKdkmp(state.profile.nama_kdkmp) : "KDKMP";
     let topLabel = "Mengetahui / Menyetujui,";
     let roleTitle = `Pengurus ${geraiName}`;
 
@@ -3997,7 +3997,7 @@
       <html lang="id">
       <head>
         <meta charset="UTF-8" />
-        <title>${ba.title} - ${state.profile.nama_kdkmp}</title>
+        <title>${ba.title} - ${formatNamaKdkmp(state.profile.nama_kdkmp)}</title>
         <style>
           @page { size: A4 portrait; margin: 14mm; }
           body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11.5px; line-height: 1.42; margin: 0; }
@@ -4028,7 +4028,7 @@
         <table class="meta-table">
           <tr>
             <td style="width:145px;"><strong>Nama Gerai KDKMP</strong></td>
-            <td>: ${state.profile.nama_kdkmp}</td>
+            <td>: ${formatNamaKdkmp(state.profile.nama_kdkmp)}</td>
             <td style="width:125px;"><strong>Periode Laporan</strong></td>
             <td>: ${ba.periodeLabel}</td>
           </tr>
@@ -4066,7 +4066,7 @@
           </div>
           <div class="ttd-box">
             <div>Cianjur, ${formatDateIndo(getTodayWib())}</div>
-            <div style="font-weight:bold;">Manager ${state.profile.nama_kdkmp}</div>
+            <div style="font-weight:bold;">Manager ${formatNamaKdkmp(state.profile.nama_kdkmp)}</div>
             <div class="ttd-space"></div>
             <div><strong>( ${state.profile.manager || "........................................"} )</strong></div>
           </div>
