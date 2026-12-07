@@ -61,7 +61,7 @@
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
     label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
-    input[type="text"], input[type="number"], input[type="date"], input[type="month"], select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; color: var(--text); }
+    input[type="text"], input[type="number"], input[type="date"], input[type="month"], input[type="password"], select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; color: var(--text); }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
     input[readonly].scan-locked { background: #f8fafc; color: #0f172a; font-weight: 800; border-color: #94a3b8; }
 
@@ -343,11 +343,11 @@
 <input type="file" id="hiddenCamFallback" accept="image/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; opacity:0;" onchange="onFileSelected(this)" />
 
 <nav class="nav-tabs">
-  <button class="nav-btn active" onclick="switchTab('tab-masuk', this)">1. Barang Masuk</button>
-  <button class="nav-btn" onclick="switchTab('tab-omset', this)">2. Laporan Sales</button>
-  <button class="nav-btn" onclick="switchTab('tab-po', this)">3. Rencana PO</button>
-  <button class="nav-btn reject-tab" onclick="switchTab('tab-reject', this)">4. Produk Reject</button>
-  <button class="nav-btn sarpras-tab" onclick="switchTab('tab-sarpras', this)">5. Sarpras &amp; Inv</button>
+  <button type="button" class="nav-btn active" onclick="switchTab('tab-masuk', this)">1. Barang Masuk</button>
+  <button type="button" class="nav-btn" onclick="switchTab('tab-omset', this)">2. Laporan Sales</button>
+  <button type="button" class="nav-btn" onclick="switchTab('tab-po', this)">3. Rencana PO</button>
+  <button type="button" class="nav-btn reject-tab" onclick="switchTab('tab-reject', this)">4. Produk Reject</button>
+  <button type="button" class="nav-btn sarpras-tab" onclick="switchTab('tab-sarpras', this)">5. Sarpras &amp; Inv</button>
 </nav>
 
 <div class="container">
@@ -1423,11 +1423,27 @@
           foto_transfer_base64: extractAnyPhotoUrl(existing, ["Link_Bukti_Transfer", "Link Bukti Transfer", "Link_Transfer", "Foto_Transfer", "foto_transfer_base64"]) || item.foto_transfer_base64 || "",
           foto_reject_base64: extractAnyPhotoUrl(existing, ["Foto_Reject_Base64", "Link_Foto_Reject", "Link Foto Reject", "Foto_Reject", "foto_reject_base64"]) || item.foto_reject_base64 || ""
         });
-      } else if (!SCRIPT_URL) {
+      } else if (!SCRIPT_URL || item._pendingSync) {
         map.set(key, item);
       }
     });
     return Array.from(map.values());
+  }
+
+  function getMergeKey(moduleType, item) {
+    if (moduleType === "MASUK") {
+      return `${String(item.Tanggal_Terima || item.tanggal || item.Tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Supplier || item.supplier || "").trim().toLowerCase()}|${String(item.Kode_Barang || item.kode_barang || "").trim().toLowerCase()}|${Number(item.Jumlah || item.jumlah || 0)}`;
+    }
+    if (moduleType === "SALES") {
+      return `${String(item.Tanggal || item.tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Mode_Setoran || item.mode_setoran || "FULL").trim().toLowerCase()}|${Number(item.Nominal_Omset ?? item.nominal_omset ?? 0)}|${Number(item.Nominal_Transfer ?? item.nominal_transfer ?? 0)}`;
+    }
+    if (moduleType === "REJECT") {
+      return `${String(item.Tanggal_Kejadian || item.tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Kode_Barang || item.kode_barang || "").trim().toLowerCase()}|${Number(item.Qty_Reject ?? item.qty_reject ?? 0)}|${String(item.Keterangan || item.keterangan || "").trim().toLowerCase()}`;
+    }
+    if (moduleType === "SARPRAS") {
+      return `${String(item.Tanggal || item.tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Jenis || item.jenis || "SARPRAS").trim().toLowerCase()}|${String(item.Kode_Item || item.kode_item || "").trim().toLowerCase()}|${Number(item.Jumlah ?? item.jumlah ?? 0)}`;
+    }
+    return String(item.id || "");
   }
 
   async function syncFromServer() {
@@ -1464,33 +1480,20 @@
         }
 
         const serverMasuk = data.penerimaan_logs || data.masuk_logs || [];
-        state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item) =>
-          String(item.ID_Log || item.id || item.ID_DO || `${String(item.Tanggal_Terima || item.tanggal || item.Tanggal || "").slice(0, 10)}|${String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase()}|${String(item.Kode_Barang || item.kode_barang || "").trim()}|${Number(item.Jumlah || item.jumlah || 0)}`)
-        );
+        state.masukLogs = mergeLogsById(state.masukLogs, serverMasuk, (item) => getMergeKey("MASUK", item));
 
         const serverSales = data.omset_logs || data.sales_logs || [];
-        state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item) => {
-          const tgl = String(item.Tanggal || item.tanggal || "").slice(0, 10);
-          const gerai = String(item.Nama_KDKMP || item.nama_kdkmp || "").trim().toLowerCase();
-          const mode = String(item.Mode_Setoran || item.mode_setoran || "FULL").trim();
-          const omset = Number(item.Nominal_Omset ?? item.nominal_omset ?? 0);
-          const tf = Number(item.Nominal_Transfer ?? item.nominal_transfer ?? 0);
-          return `${tgl}|${gerai}|${mode}|${omset}|${tf}`;
-        });
+        state.salesLogs = mergeLogsById(state.salesLogs, serverSales, (item) => getMergeKey("SALES", item));
 
         state.poList = (data.po_list || []).map(p => normalizePoRow(p));
-        state.rejectLogs = mergeLogsById(state.rejectLogs, data.reject_logs || [], (r, i) =>
-          r.ID_Reject || r.id || `${r.Tanggal_Kejadian || r.tanggal}_${r.Nama_KDKMP || r.nama_kdkmp}_${r.Kode_Barang || r.kode_barang}_${i}`
-        );
+        state.rejectLogs = mergeLogsById(state.rejectLogs, data.reject_logs || [], (r) => getMergeKey("REJECT", r));
 
         if (Array.isArray(data.master_sarpras) && data.master_sarpras.length > 0) {
           state.masterSarpras = data.master_sarpras;
           localStorage.setItem("kdkmp_master_sarpras", JSON.stringify(state.masterSarpras));
         }
 
-        state.sarprasLogs = mergeLogsById(state.sarprasLogs, data.sarpras_logs || [], (s, i) =>
-          s.ID_Log || s.id || `${s.Tanggal || s.tanggal}_${s.Nama_KDKMP || s.nama_kdkmp}_${s.Kode_Item || s.kode_item}_${i}`
-        );
+        state.sarprasLogs = mergeLogsById(state.sarprasLogs, data.sarpras_logs || [], (s) => getMergeKey("SARPRAS", s));
 
         try {
           localStorage.setItem("kdkmp_masuk_logs", JSON.stringify(state.masukLogs.slice(-150)));
@@ -1895,7 +1898,7 @@
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(tabId).classList.add("active");
-    btn.classList.add("active");
+    if (btn) btn.classList.add("active");
     if (tabId === "tab-masuk") renderMasukHistory();
     if (tabId === "tab-omset") renderSalesHistory();
     if (tabId === "tab-po") { renderPoItemList(); renderMyPoTable(); }
@@ -1929,7 +1932,7 @@
       valEl.textContent = `${count} item diterima`;
       btnEl.className = "btn btn-primary";
       btnEl.textContent = "Kirim Barang Masuk (DO)";
-      btnEl.disabled = false;
+      btnEl.disabled = btnEl.dataset.submitting === "1";
     } else if (state.activeTab === "tab-omset") {
       const omset = Number(document.getElementById("inpOmsetTotal").value) || 0;
       const tf = Number(document.getElementById("inpOmsetTransfer").value) || 0;
@@ -1937,21 +1940,21 @@
       valEl.textContent = state.omsetMode === "SUSUL_TF" ? formatRp(tf) : formatRp(omset);
       btnEl.className = "btn btn-success";
       btnEl.textContent = "Upload Laporan Sales";
-      btnEl.disabled = !isSalesReadyToUpload();
+      btnEl.disabled = btnEl.dataset.submitting === "1" || !isSalesReadyToUpload();
     } else if (state.activeTab === "tab-po") {
       const poCount = Object.keys(state.poQuantities).filter(k => Number(state.poQuantities[k]) > 0).length;
       lblEl.textContent = "Perencanaan PO";
       valEl.textContent = `${poCount} barang dipilih`;
       btnEl.className = "btn btn-purple";
       btnEl.textContent = "Kirim Pengajuan PO";
-      btnEl.disabled = false;
+      btnEl.disabled = btnEl.dataset.submitting === "1";
     } else if (state.activeTab === "tab-reject") {
       const qtyRej = Number(document.getElementById("rejQtyReject").value) || 0;
       lblEl.textContent = "Laporan Produk Reject";
       valEl.textContent = `${qtyRej} unit reject`;
       btnEl.className = "btn btn-danger";
       btnEl.textContent = "Kirim Laporan Reject";
-      btnEl.disabled = false;
+      btnEl.disabled = btnEl.dataset.submitting === "1";
     } else if (state.activeTab === "tab-sarpras") {
       const count = getFilledSarprasCount();
       const hasPhoto = Boolean(state.photos.fotoSarpras);
@@ -1960,7 +1963,7 @@
       valEl.textContent = hasPhoto ? `${count} item • Foto siap` : `${count} item • Foto belum ada`;
       btnEl.className = "btn btn-teal";
       btnEl.textContent = !hasPhoto ? "Upload Foto Bukti Dulu" : (isAset ? "Simpan Data Sarpras" : "Simpan Inventaris");
-      btnEl.disabled = !hasPhoto || count === 0;
+      btnEl.disabled = btnEl.dataset.submitting === "1" || !hasPhoto || count === 0;
     }
   }
 
@@ -2504,6 +2507,9 @@
 
   async function submitBarangMasuk() {
     if (!state.profile || !state.profile.pin) return openGeraiModal();
+    const btn = document.getElementById("floatSubmitBtn");
+    if (btn.dataset.submitting === "1") return;
+
     const itemsBySupplier = {};
     for (const [code, qty] of Object.entries(state.quantitiesMasuk)) {
       if (!qty || Number(qty) <= 0) continue;
@@ -2527,7 +2533,7 @@
 
     const tgl = document.getElementById("masukTanggal").value;
     const cat = document.getElementById("masukCatatan").value.trim();
-    const btn = document.getElementById("floatSubmitBtn");
+    btn.dataset.submitting = "1";
     btn.disabled = true; btn.textContent = "Menyimpan DO...";
 
     try {
@@ -2589,6 +2595,7 @@
     } catch (err) {
       alert("Gagal menyimpan Barang Masuk: " + err.message);
     } finally {
+      delete btn.dataset.submitting;
       btn.disabled = false; updateFloatingBar();
     }
   }
@@ -2664,6 +2671,8 @@
 
   async function submitOmsetReport() {
     if (!state.profile || !state.profile.pin) return openGeraiModal();
+    const btn = document.getElementById("floatSubmitBtn");
+    if (btn.dataset.submitting === "1") return;
     if (!isSalesReadyToUpload()) return showToast("Pastikan foto lengkap dan nominal sesuai!");
     const mode = state.omsetMode;
     const omset = mode === "SUSUL_TF" ? 0 : (Number(document.getElementById("inpOmsetTotal").value) || 0);
@@ -2683,7 +2692,7 @@
       foto_transfer_base64: mode === "TUNDA_TF" ? "" : state.photos.fotoTransfer,
       catatan: document.getElementById("omsetCatatan").value.trim()
     };
-    const btn = document.getElementById("floatSubmitBtn");
+    btn.dataset.submitting = "1";
     btn.disabled = true; btn.textContent = "Mengunggah Laporan...";
     try {
       let resp = null;
@@ -2710,7 +2719,7 @@
       renderSalesHistory();
       if (SCRIPT_URL) syncFromServer();
     } catch (err) { alert("Gagal mengunggah Laporan Sales: " + err.message); }
-    finally { btn.disabled = false; updateFloatingBar(); }
+    finally { delete btn.dataset.submitting; btn.disabled = false; updateFloatingBar(); }
   }
 
   // TAB 3: PERENCANAAN PO + RIWAYAT
@@ -2778,6 +2787,8 @@
 
   async function submitPoReport() {
     if (!state.profile || !state.profile.pin) return openGeraiModal();
+    const btn = document.getElementById("floatSubmitBtn");
+    if (btn.dataset.submitting === "1") return;
     const itemsToSend = [];
     for (const [code, qty] of Object.entries(state.poQuantities)) {
       if (!qty || Number(qty) <= 0) continue;
@@ -2797,7 +2808,7 @@
     }
     if (itemsToSend.length === 0) return showToast("Isi minimal 1 jumlah pesanan PO!");
     const payload = { action: "AJUKAN_PO", tanggal_kebutuhan: document.getElementById("poTanggal").value, kecamatan: state.profile.kecamatan, nama_kdkmp: state.profile.nama_kdkmp, manager: state.profile.manager, catatan: document.getElementById("poCatatan").value.trim(), items: itemsToSend };
-    const btn = document.getElementById("floatSubmitBtn");
+    btn.dataset.submitting = "1";
     btn.disabled = true; btn.textContent = "Mengirim PO...";
     try {
       if (SCRIPT_URL) await postToBackend(payload);
@@ -2821,7 +2832,7 @@
       renderPoItemList(); renderMyPoTable();
       if (SCRIPT_URL) syncFromServer();
     } catch (err) { alert("Gagal mengirim Pengajuan PO: " + err.message); }
-    finally { btn.disabled = false; updateFloatingBar(); }
+    finally { delete btn.dataset.submitting; btn.disabled = false; updateFloatingBar(); }
   }
 
   function getFilteredPoLogs() {
@@ -2848,11 +2859,9 @@
     let catatan = String(raw.Catatan || raw.catatan || "").trim();
     let rawQty = raw.Jumlah_PO ?? raw.jumlah_po ?? raw.Qty_PO ?? 0;
 
-    // Deteksi jika kolom dari server bergeser (misal No_PO_ASR berisi catatan, Nama_Barang berisi Kode, Jumlah_PO berisi Nama_Barang, Status_PO berisi angka qty)
     const numQty = Number(rawQty);
     const numStatus = Number(status);
     if ((isNaN(numQty) || String(rawQty).trim() === "") && !isNaN(numStatus) && numStatus > 0) {
-      // Pergeseran kolom khas sheet Perencanaan_PO
       const possibleCode = nama;
       const possibleName = String(rawQty || "").trim();
       const possibleCat = noPo !== "-" ? noPo : "";
@@ -2864,7 +2873,6 @@
       status = String(raw.Status_Approval || raw.Status_ASR || "Diajukan").trim();
     }
 
-    // Lengkapi Nama_Barang & Satuan dari masterBarang jika yang tersimpan hanya Kode_Barang
     const foundMaster = (state.masterBarang || []).find(b =>
       String(b.Kode_Barang || "").trim().toLowerCase() === (kode || nama).toLowerCase() ||
       String(b.Nama_Barang || "").trim().toLowerCase() === nama.toLowerCase()
@@ -2991,6 +2999,8 @@
 
   async function submitRejectReport() {
     if (!state.profile || !state.profile.pin) return openGeraiModal();
+    const btn = document.getElementById("floatSubmitBtn");
+    if (btn.dataset.submitting === "1") return;
     if (!state.selectedRejectItem) return showToast("Pilih produk yang mengalami reject!");
 
     const qtyPo = Number(document.getElementById("rejQtyPo").value) || 0;
@@ -3021,7 +3031,7 @@
       foto_reject_base64: state.photos.fotoReject
     };
 
-    const btn = document.getElementById("floatSubmitBtn");
+    btn.dataset.submitting = "1";
     btn.disabled = true; btn.textContent = "Mengirim Laporan Reject...";
 
     try {
@@ -3074,6 +3084,7 @@
     } catch (err) {
       alert("Gagal mengirim Laporan Reject: " + err.message);
     } finally {
+      delete btn.dataset.submitting;
       btn.disabled = false;
       updateFloatingBar();
     }
@@ -3124,10 +3135,7 @@
     }).join("");
   }
 
-
-  // =========================================================================
   // TAB 5: SARPRAS (ASET SEKALI KIRIM / QC) & INVENTARIS (HABIS PAKAI & TOKEN)
-  // =========================================================================
   function isTokenCurrencyItem(item) {
     const sat = String(item.Satuan || item.satuan || "").trim().toLowerCase();
     const nama = String(item.Nama_Item || item.nama_item || "").toLowerCase();
@@ -3906,7 +3914,6 @@
     if (el) el.style.display = "none";
   }
 
-  // EKSTRAK ID FILE GOOGLE DRIVE & PROXY BASE64 (ANTI MACET & BEBAS CORS)
   function extractDriveFileId(url) {
     const s = String(url || "").trim();
     const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
@@ -3956,13 +3963,10 @@
     if (raw.startsWith("data:image")) return raw;
     if (state.imageCache[raw]) return state.imageCache[raw];
 
-    // Untuk PDF tidak perlu menunggu proxy base64 karena browser bisa langsung render URL lh3 Google Drive secara instan
     if (!isForPng) {
-      const directPdfUrl = toDisplayableDriveUrl(raw);
-      return directPdfUrl;
+      return toDisplayableDriveUrl(raw);
     }
 
-    // Untuk PNG (html2canvas) butuh base64 agar canvas tidak terkena blokir CORS
     const base64 = await fetchImageViaProxyWithTimeout(raw, 5000);
     if (base64) {
       state.imageCache[raw] = base64;
@@ -4058,204 +4062,16 @@
                     <tr>
                       <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
                       <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.tanggal}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.nama_barang}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:bold;">${r.jumlah.toLocaleString("id-ID")} ${r.satuan}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.catatan}</td>
+                      <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:700;">${r.nama_barang}</td>
+                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:800;">${r.jumlah.toLocaleString("id-ID")} ${r.satuan}</td>
+                      <td style="border:1px solid #cbd5e1; padding:5px 6px; color:#475569;">${r.catatan}</td>
                     </tr>
                   `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }).join("");
-      } else {
-        const rows = groupedBySup[filterSup] || [];
-        tablesHtml = `
-          <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
-            <thead>
-              <tr style="background:#eff6ff; color:#1e3a8a;">
-                <th style="border:1px solid #94a3b8; padding:6px; width:34px; text-align:center;">No</th>
-                <th style="border:1px solid #94a3b8; padding:6px; width:92px;">Tanggal</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Nama Barang</th>
-                <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Qty Masuk</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Catatan</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r, idx) => `
-                <tr>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${idx + 1}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.tanggal}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.nama_barang}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right; font-weight:bold;">${r.jumlah.toLocaleString("id-ID")} ${r.satuan}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.catatan}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-      }
-
-      return {
-        filenameBase: `BA_Barang_Masuk_${gerai.replace(/\s+/g, "_")}_${filterSup}`,
-        title: "BERITA ACARA PENERIMAAN BARANG MASUK (DO)",
-        accentColor: "#1e3a8a",
-        periodeLabel,
-        filterLabel: filterSup === "ALL" ? "Semua Supplier (Sub-Tabel per Supplier)" : `Supplier: ${filterSup}`,
-        summaryBoxes: [
-          { label: "Total Kiriman DO", value: `${logs.length} Transaksi` },
-          { label: "Jumlah Supplier", value: `${supKeys.length} Supplier` },
-          { label: "Grand Total Kuantitas Masuk", value: `${grandTotalUnits.toLocaleString("id-ID")} Unit` }
-        ],
-        tablesHtml,
-        photoCards,
-        photoSectionTitle: "LAMPIRAN BUKTI DOKUMENTASI SURAT JALAN / DO"
-      };
-    }
-
-    if (moduleType === "SALES") {
-      const logs = getFilteredSalesLogs();
-      if (logs.length === 0) return null;
-      const periodeLabel = getPeriodLabel("sales");
-
-      let totalWajib = 0;
-      let totalSetor = 0;
-      const photoCards = [];
-
-      logs.forEach(l => {
-        const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
-        const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
-        totalWajib += wajib;
-        totalSetor += setor;
-
-        const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
-        const fotoStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
-        const fotoTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
-        if (isValidPhotoRef(fotoStruk)) {
-          photoCards.push({
-            src: fotoStruk,
-            title: `${formatDateIndo(tgl)} • Struk Closeshift`,
-            desc: `Omset Wajib Setor: ${formatRp(wajib)}`
-          });
-        }
-        if (isValidPhotoRef(fotoTf)) {
-          photoCards.push({
-            src: fotoTf,
-            title: `${formatDateIndo(tgl)} • Bukti Transfer Setoran`,
-            desc: `Nominal Ditransfer: ${formatRp(setor)} (${l.metode_rekening || l.Metode_Rekening || "-"})`
-          });
-        }
-      });
-
-      const totalSelisih = totalSetor - totalWajib;
-      const statusSelisihText = totalSelisih === 0
-        ? "Rp 0 (Sesuai / Lunas)"
-        : (totalSelisih < 0 ? `Kurang Setor ${formatRp(Math.abs(totalSelisih))}` : `Lebih Setor ${formatRp(totalSelisih)}`);
-
-      const tablesHtml = `
-        <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:10px;">
-          <thead>
-            <tr style="background:#ecfdf5; color:#065f46;">
-              <th style="border:1px solid #94a3b8; padding:6px; width:30px; text-align:center;">No</th>
-              <th style="border:1px solid #94a3b8; padding:6px; width:84px;">Tanggal</th>
-              <th style="border:1px solid #94a3b8; padding:6px;">Jenis / Keterangan</th>
-              <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Harus Disetor</th>
-              <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Telah Disetor</th>
-              <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Selisih</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${logs.map((l, idx) => {
-              const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
-              const mode = l.mode_setoran || l.Mode_Setoran || "FULL";
-              const modeLbl = mode === "TUNDA_TF" ? "Closeshift (TF Maks H+2)" : (mode === "SUSUL_TF" ? "Susul Bukti TF (Maks H+2)" : "Hari H Lunas");
-              const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
-              const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
-              const sel = setor - wajib;
-              const cat = l.catatan || l.Catatan ? ` • ${l.catatan || l.Catatan}` : "";
-              return `
-                <tr>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${idx + 1}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${tgl}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${modeLbl}${cat}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right;">${formatRp(wajib)}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right; font-weight:bold;">${formatRp(setor)}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right; font-weight:bold; color:${sel < 0 ? '#dc2626' : '#059669'};">${sel === 0 ? "Rp 0" : formatRp(sel)}</td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
-
-      return {
-        filenameBase: `BA_Laporan_Sales_${gerai.replace(/\s+/g, "_")}`,
-        title: "BERITA ACARA LAPORAN SALES & SETORAN HARIAN",
-        accentColor: "#059669",
-        periodeLabel,
-        filterLabel: `Rekap Setoran Harian (${logs.length} Laporan)`,
-        summaryBoxes: [
-          { label: "Total Uang Harus Disetor", value: formatRp(totalWajib) },
-          { label: "Total Uang Telah Disetor", value: formatRp(totalSetor) },
-          { label: "Selisih Setoran Periode", value: statusSelisihText }
-        ],
-        tablesHtml,
-        photoCards,
-        photoSectionTitle: "LAMPIRAN BUKTI STRUK CLOSESHIFT & BUKTI TRANSFER"
-      };
-    }
-
-    if (moduleType === "PO") {
-      const logs = getFilteredPoLogs().map(p => normalizePoRow(p));
-      if (logs.length === 0) return null;
-      const filterSup = state.selectedPoHistSupplier;
-      const periodeLabel = getPeriodLabel("po");
-
-      const groupedBySup = {};
-      let grandTotalPo = 0;
-      logs.forEach(p => {
-        const s = resolveItemSupplier(p, p.Supplier || "-");
-        if (!groupedBySup[s]) groupedBySup[s] = [];
-        groupedBySup[s].push(p);
-        grandTotalPo += Number(p.Jumlah_PO || 0);
-      });
-
-      const supKeys = Object.keys(groupedBySup).sort();
-      const useSubTables = filterSup === "ALL";
-
-      let tablesHtml = "";
-      if (useSubTables) {
-        tablesHtml = supKeys.map((supName, sIdx) => {
-          const rows = groupedBySup[supName];
-          const subTotal = rows.reduce((a, b) => a + Number(b.Jumlah_PO || 0), 0);
-          return `
-            <div style="margin-top:14px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
-              <div style="background:#6d28d9; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
-                <strong>SUB-TABEL ${sIdx + 1}: SUPPLIER ${supName}</strong>
-                <span>Total Pengajuan PO: <strong>${subTotal.toLocaleString("id-ID")} Unit</strong> (${rows.length} Item)</span>
-              </div>
-              <table style="width:100%; border-collapse:collapse; font-size:11px;">
-                <thead>
-                  <tr style="background:#f5f3ff; color:#5b21b6;">
-                    <th style="border:1px solid #cbd5e1; padding:6px; width:30px; text-align:center;">No</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px; width:84px;">Tgl Kirim</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px;">No. PO ASR</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px;">Nama Barang</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah PO</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px;">Status</th>
+                  <tr style="background:#f8fafc; font-weight:800;">
+                    <td colspan="3" style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Subtotal ${supName}</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; color:#1e3a8a;">${subTotal.toLocaleString("id-ID")} Unit</td>
+                    <td style="border:1px solid #cbd5e1; padding:6px;">-</td>
                   </tr>
-                </thead>
-                <tbody>
-                  ${rows.map((r, idx) => `
-                    <tr>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${String(r.Tanggal_Kebutuhan || "").slice(0, 10)}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:bold;">${r.No_PO_ASR || "-"}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.Nama_Barang}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:bold;">${Number(r.Jumlah_PO || 0).toLocaleString("id-ID")} ${r.Satuan}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.Status_PO || "Diajukan"}</td>
-                    </tr>
-                  `).join("")}
                 </tbody>
               </table>
             </div>
@@ -4264,227 +4080,28 @@
       } else {
         const rows = groupedBySup[filterSup] || [];
         tablesHtml = `
-          <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
-            <thead>
-              <tr style="background:#f5f3ff; color:#5b21b6;">
-                <th style="border:1px solid #94a3b8; padding:6px; width:32px; text-align:center;">No</th>
-                <th style="border:1px solid #94a3b8; padding:6px; width:88px;">Tgl Kirim</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">No. PO ASR</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Nama Barang</th>
-                <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">Jumlah PO</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r, idx) => `
-                <tr>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${idx + 1}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${String(r.Tanggal_Kebutuhan || "").slice(0, 10)}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; font-weight:bold;">${r.No_PO_ASR || "-"}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.Nama_Barang}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right; font-weight:bold;">${Number(r.Jumlah_PO || 0).toLocaleString("id-ID")} ${r.Satuan}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.Status_PO || "Diajukan"}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-      }
-
-      return {
-        filenameBase: `BA_Pengajuan_PO_${gerai.replace(/\s+/g, "_")}_${filterSup}`,
-        title: "BERITA ACARA PENGAJUAN PERENCANAAN PO",
-        accentColor: "#6d28d9",
-        periodeLabel,
-        filterLabel: filterSup === "ALL" ? "Semua Supplier (Sub-Tabel per Supplier)" : `Supplier: ${filterSup}`,
-        summaryBoxes: [
-          { label: "Total Baris Pengajuan PO", value: `${logs.length} Item` },
-          { label: "Jumlah Supplier", value: `${supKeys.length} Supplier` },
-          { label: "Grand Total Kuantitas PO", value: `${grandTotalPo.toLocaleString("id-ID")} Unit` }
-        ],
-        tablesHtml,
-        photoCards: [],
-        photoSectionTitle: ""
-      };
-    }
-
-    if (moduleType === "REJECT") {
-      const logs = getFilteredRejectLogs();
-      if (logs.length === 0) return null;
-      const filterSup = state.selectedRejectHistSupplier;
-      const periodeLabel = getPeriodLabel("reject");
-
-      const groupedBySup = {};
-      let grandTotalReject = 0;
-      const photoCards = [];
-
-      logs.forEach(r => {
-        const s = resolveItemSupplier(r, r.Supplier || r.supplier || "-");
-        if (!groupedBySup[s]) groupedBySup[s] = [];
-        groupedBySup[s].push(r);
-        grandTotalReject += Number(r.Qty_Reject || 0);
-
-        const src = r.Foto_Reject_Base64 || r.foto_reject_base64 || r.Foto_Reject;
-        const tgl = String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10);
-        if (isValidPhotoRef(src)) {
-          photoCards.push({
-            src,
-            title: `${formatDateIndo(tgl)} • Supplier: ${s}`,
-            desc: `${r.Nama_Barang} — Reject: ${r.Qty_Reject} ${r.Satuan} (${r.Keterangan || "-"})`
-          });
-        }
-      });
-
-      const supKeys = Object.keys(groupedBySup).sort();
-      const useSubTables = filterSup === "ALL";
-
-      let tablesHtml = "";
-      if (useSubTables) {
-        tablesHtml = supKeys.map((supName, sIdx) => {
-          const rows = groupedBySup[supName];
-          const subTotal = rows.reduce((a, b) => a + Number(b.Qty_Reject || 0), 0);
-          return `
-            <div style="margin-top:14px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
-              <div style="background:#dc2626; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
-                <strong>SUB-TABEL ${sIdx + 1}: SUPPLIER ${supName}</strong>
-                <span>Total Reject Supplier Ini: <strong>${subTotal.toLocaleString("id-ID")} Unit</strong> (${rows.length} Kasus)</span>
-              </div>
-              <table style="width:100%; border-collapse:collapse; font-size:11px;">
-                <thead>
-                  <tr style="background:#fef2f2; color:#991b1b;">
-                    <th style="border:1px solid #cbd5e1; padding:6px; width:30px; text-align:center;">No</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px; width:84px;">Tanggal</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px;">Nama Produk</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">DO / Aktual / Reject</th>
-                    <th style="border:1px solid #cbd5e1; padding:6px;">Keterangan Kerusakan</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map((r, idx) => `
-                    <tr>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10)}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:bold;">${r.Nama_Barang}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right;">${r.Qty_PO} / ${r.Qty_Aktual} / <strong style="color:#dc2626;">${r.Qty_Reject} ${r.Satuan}</strong></td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.Keterangan || "-"}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }).join("");
-      } else {
-        const rows = groupedBySup[filterSup] || [];
-        tablesHtml = `
-          <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
-            <thead>
-              <tr style="background:#fef2f2; color:#991b1b;">
-                <th style="border:1px solid #94a3b8; padding:6px; width:32px; text-align:center;">No</th>
-                <th style="border:1px solid #94a3b8; padding:6px; width:88px;">Tanggal</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Nama Produk</th>
-                <th style="border:1px solid #94a3b8; padding:6px; text-align:right;">DO / Aktual / Reject</th>
-                <th style="border:1px solid #94a3b8; padding:6px;">Keterangan Kerusakan</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r, idx) => `
-                <tr>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${idx + 1}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10)}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; font-weight:bold;">${r.Nama_Barang}</td>
-                  <td style="border:1px solid #94a3b8; padding:6px; text-align:right;">${r.Qty_PO} / ${r.Qty_Aktual} / <strong style="color:#dc2626;">${r.Qty_Reject} ${r.Satuan}</strong></td>
-                  <td style="border:1px solid #94a3b8; padding:6px;">${r.Keterangan || "-"}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
-      }
-
-      return {
-        filenameBase: `BA_Produk_Reject_${gerai.replace(/\s+/g, "_")}_${filterSup}`,
-        title: "BERITA ACARA PRODUK REJECT / RUSAK KIRIMAN",
-        accentColor: "#dc2626",
-        periodeLabel,
-        filterLabel: filterSup === "ALL" ? "Semua Supplier (Sub-Tabel per Supplier)" : `Supplier: ${filterSup}`,
-        summaryBoxes: [
-          { label: "Total Laporan Reject", value: `${logs.length} Kasus` },
-          { label: "Jumlah Supplier", value: `${supKeys.length} Supplier` },
-          { label: "Grand Total Barang Reject", value: `${grandTotalReject.toLocaleString("id-ID")} Unit` }
-        ],
-        tablesHtml,
-        photoCards,
-        photoSectionTitle: "LAMPIRAN BUKTI FOTO DOKUMENTASI BARANG REJECT"
-      };
-    }
-    if (moduleType === "SARPRAS") {
-      const logs = getFilteredSarprasLogs();
-      if (logs.length === 0) return null;
-      const filterJenis = state.selectedSarprasHistJenis || "ALL";
-      const periodeLabel = getPeriodLabel("sarpras");
-
-      const sarprasRows = logs.filter(r => String(r.Jenis || "SARPRAS").toUpperCase() === "SARPRAS");
-      const invRows = logs.filter(r => String(r.Jenis || "").toUpperCase() === "INVENTARIS");
-
-      let totalTokenRp = 0;
-      let totalTokenKwh = 0;
-      let rusakCount = 0;
-      const photoCards = [];
-
-      logs.forEach(r => {
-        const jenis = String(r.Jenis || "SARPRAS").toUpperCase();
-        const isTok = isTokenCurrencyItem(r);
-        if (jenis === "SARPRAS") {
-          const lowK = String(r.Kondisi || "Baik").toLowerCase();
-          if (lowK.includes("rusak") || lowK.includes("mati") || lowK.includes("servis")) rusakCount++;
-        } else if (isTok) {
-          totalTokenRp += Number(r.Jumlah || 0);
-          totalTokenKwh += Number(r.Jumlah_kWh || 0);
-        }
-
-        const src = r.Link_Foto || r.foto_base64;
-        const tgl = String(r.Tanggal || r.tanggal || "").slice(0, 10);
-        if (isValidPhotoRef(src)) {
-          const qtyDesc = isTok
-            ? `${formatRp(r.Jumlah)}${Number(r.Jumlah_kWh || 0) > 0 ? ` (${Number(r.Jumlah_kWh).toLocaleString("id-ID")} kWh)` : ""}`
-            : `${Number(r.Jumlah || 0).toLocaleString("id-ID")} ${r.Satuan || "Unit"} — Kondisi: ${r.Kondisi || "Baik"}`;
-          photoCards.push({
-            src,
-            title: `${formatDateIndo(tgl)} • [${jenis}] ${r.Nama_Item || "-"}`,
-            desc: `${qtyDesc} (${r.Keterangan || "-"})`
-          });
-        }
-      });
-
-      let tablesHtml = "";
-      if (sarprasRows.length > 0 && (filterJenis === "ALL" || filterJenis === "SARPRAS")) {
-        tablesHtml += `
-          <div style="margin-top:12px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
-            <div style="background:#0f766e; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
-              <strong>SUB-TABEL A: DAFTAR SARPRAS &amp; KONTROL KONDISI FISIK (QC)</strong>
-              <span>Total: <strong>${sarprasRows.length} Item Aset</strong></span>
+          <div style="margin-top:14px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
+            <div style="background:#1e3a8a; color:#fff; padding:7px 10px; font-size:11.5px;">
+              <strong>RINCIAN PENERIMAAN BARANG — SUPPLIER ${filterSup}</strong>
             </div>
             <table style="width:100%; border-collapse:collapse; font-size:11px;">
               <thead>
-                <tr style="background:#f0fdfa; color:#115e59;">
-                  <th style="border:1px solid #cbd5e1; padding:6px; width:30px; text-align:center;">No</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px; width:84px;">Tanggal</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px;">Nama Aset Sarpras</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px;">Kondisi Terkini</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px;">Keterangan / Penyusutan</th>
+                <tr style="background:#eff6ff; color:#1e3a8a;">
+                  <th style="border:1px solid #cbd5e1; padding:6px; width:32px; text-align:center;">No</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px; width:88px;">Tanggal</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px;">Nama Barang</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Qty Masuk</th>
+                  <th style="border:1px solid #cbd5e1; padding:6px;">Catatan</th>
                 </tr>
               </thead>
               <tbody>
-                ${sarprasRows.map((r, idx) => `
+                ${rows.map((r, idx) => `
                   <tr>
                     <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
-                    <td style="border:1px solid #cbd5e1; padding:5px 6px;">${String(r.Tanggal || "").slice(0, 10)}</td>
-                    <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:bold;">${r.Nama_Item || "-"}</td>
-                    <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:bold;">${Number(r.Jumlah || 0).toLocaleString("id-ID")} ${r.Satuan || "Unit"}</td>
-                    <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:bold; color:${String(r.Kondisi || "Baik").toLowerCase().includes("rusak") ? "#dc2626" : "#059669"};">${r.Kondisi || "Baik"}</td>
-                    <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.Keterangan || "-"}</td>
+                    <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.tanggal}</td>
+                    <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:700;">${r.nama_barang}</td>
+                    <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:800;">${r.jumlah.toLocaleString("id-ID")} ${r.satuan}</td>
+                    <td style="border:1px solid #cbd5e1; padding:5px 6px; color:#475569;">${r.catatan}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -4493,442 +4110,718 @@
         `;
       }
 
-      if (invRows.length > 0 && (filterJenis === "ALL" || filterJenis === "INVENTARIS")) {
-        tablesHtml += `
-          <div style="margin-top:14px; border:1px solid #94a3b8; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
-            <div style="background:#1e3a8a; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
-              <strong>SUB-TABEL B: PENERIMAAN INVENTARIS OPERASIONAL &amp; TOKEN LISTRIK</strong>
-              <span>Total: <strong>${invRows.length} Pencatatan</strong></span>
+      const summaryHtml = `
+        <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:10px; font-size:11.5px;">
+          <div><span style="color:#1e40af; font-weight:700; display:block; font-size:10px;">FILTER SUPPLIER</span><strong>${filterSup === "ALL" ? `Semua (${supKeys.length} Supplier)` : filterSup}</strong></div>
+          <div><span style="color:#1e40af; font-weight:700; display:block; font-size:10px;">JUMLAH TRANSAKSI DO</span><strong>${logs.length} DO</strong></div>
+          <div><span style="color:#1e40af; font-weight:700; display:block; font-size:10px;">GRAND TOTAL UNIT MASUK</span><strong style="color:#1e3a8a; font-size:13px;">${grandTotalUnits.toLocaleString("id-ID")} Unit</strong></div>
+        </div>
+      `;
+
+      return {
+        docTitle: "BERITA ACARA PENERIMAAN BARANG MASUK (DO)",
+        docCode: "BA-DO-KDKMP",
+        accent: "#1e3a8a",
+        periodeLabel,
+        extraMeta: `<strong>Supplier:</strong> ${filterSup === "ALL" ? "Semua Supplier (Dipisah per Sub-Tabel)" : filterSup}`,
+        tablesHtml,
+        summaryHtml,
+        photoCards,
+        statement: `Pada periode <strong>${periodeLabel}</strong>, gerai <strong>${gerai}</strong> telah menerima barang kiriman sesuai rincian per supplier pada tabel di atas untuk dicatat dan diinput pada sistem POS/operasional gerai.`
+      };
+    }
+
+    if (moduleType === "SALES") {
+      const logs = getFilteredSalesLogs();
+      if (logs.length === 0) return null;
+      const periodeLabel = getPeriodLabel("sales");
+      let sumWajib = 0, sumSetor = 0;
+      const photoCards = [];
+      const seenPhotoUrls = new Set();
+
+      const rowsHtml = logs.map((l, idx) => {
+        const tgl = String(l.tanggal || l.Tanggal || "").slice(0, 10);
+        const mode = l.mode_setoran || l.Mode_Setoran || "FULL";
+        const modeLbl = mode === "TUNDA_TF" ? "TF Maks H+2" : (mode === "SUSUL_TF" ? "Susul TF (Maks H+2)" : "Hari H Lunas");
+        const wajib = Number(l.nominal_omset ?? l.Nominal_Omset ?? 0);
+        const setor = Number(l.nominal_transfer ?? l.Nominal_Transfer ?? 0);
+        const sel = setor - wajib;
+        sumWajib += wajib;
+        sumSetor += setor;
+
+        const fStruk = l.Link_Struk_CloseShift || l.foto_struk_base64 || l.Foto_Struk;
+        const fTf = l.Link_Bukti_Transfer || l.foto_transfer_base64 || l.Foto_Transfer;
+
+        if (isValidPhotoRef(fStruk) && !seenPhotoUrls.has(fStruk)) {
+          seenPhotoUrls.add(fStruk);
+          photoCards.push({
+            src: fStruk,
+            title: `${formatDateIndo(tgl)} • Struk Closeshift`,
+            desc: `Omset Struk: ${formatRp(wajib)} • Mode: ${modeLbl}`
+          });
+        }
+        if (isValidPhotoRef(fTf) && !seenPhotoUrls.has(fTf)) {
+          seenPhotoUrls.add(fTf);
+          photoCards.push({
+            src: fTf,
+            title: `${formatDateIndo(tgl)} • Bukti Transfer`,
+            desc: `Nominal Setor: ${formatRp(setor)} • Rekening: ${l.metode_rekening || l.Metode_Rekening || "-"}`
+          });
+        }
+
+        return `<tr>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${tgl}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${modeLbl}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right;">${formatRp(wajib)}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; font-weight:700;">${formatRp(setor)}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; font-weight:700; color:${sel < 0 ? '#dc2626' : '#059669'};">${sel === 0 ? "Rp 0" : formatRp(sel)}</td>
+        </tr>`;
+      }).join("");
+
+      const totalSel = sumSetor - sumWajib;
+      return {
+        docTitle: "BERITA ACARA LAPORAN SALES & SETORAN HARIAN",
+        docCode: "BA-SALES-KDKMP",
+        accent: "#059669",
+        periodeLabel,
+        extraMeta: `<strong>Jumlah Laporan:</strong> ${logs.length} Laporan Harian`,
+        tablesHtml: `<table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:11px;">
+          <thead><tr style="background:#ecfdf5; color:#065f46;">
+            <th style="border:1px solid #cbd5e1; padding:6px; width:34px; text-align:center;">No</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Tanggal</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Mode Setoran</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Wajib Disetor</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Telah Disetor</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Selisih</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`,
+        summaryHtml: `<div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:8px; padding:10px; font-size:11.5px;">
+          <div><span style="color:#065f46; font-weight:700; display:block; font-size:10px;">TOTAL WAJIB DISETOR</span><strong>${formatRp(sumWajib)}</strong></div>
+          <div><span style="color:#065f46; font-weight:700; display:block; font-size:10px;">TOTAL TELAH DISETOR</span><strong style="color:#059669;">${formatRp(sumSetor)}</strong></div>
+          <div><span style="color:#065f46; font-weight:700; display:block; font-size:10px;">TOTAL SELISIH</span><strong style="color:${totalSel < 0 ? '#dc2626' : '#065f46'};">${totalSel === 0 ? "Rp 0 (Lunas)" : formatRp(totalSel)}</strong></div>
+        </div>`,
+        photoCards,
+        statement: `Pada periode <strong>${periodeLabel}</strong>, rekapitulasi laporan sales dan penyetoran dana gerai <strong>${gerai}</strong> tercatat sesuai rincian di atas beserta lampiran struk closeshift dan bukti transfer.`
+      };
+    }
+
+    if (moduleType === "PO") {
+      const logs = getFilteredPoLogs().map(p => normalizePoRow(p));
+      if (logs.length === 0) return null;
+      const filterSup = state.selectedPoHistSupplier;
+      const periodeLabel = getPeriodLabel("po");
+      const groupedBySup = {};
+      let grandQty = 0;
+
+      logs.forEach(p => {
+        const sup = resolveItemSupplier(p, p.Supplier || "-");
+        if (!groupedBySup[sup]) groupedBySup[sup] = [];
+        const q = Number(p.Jumlah_PO || 0);
+        groupedBySup[sup].push({
+          tgl: String(p.Tanggal_Kebutuhan || "").slice(0, 10),
+          noPo: (p.No_PO_ASR && p.No_PO_ASR !== "-") ? p.No_PO_ASR : "-",
+          nama: p.Nama_Barang || "-",
+          satuan: p.Satuan || "Unit",
+          qty: q
+        });
+        grandQty += q;
+      });
+
+      const supKeys = Object.keys(groupedBySup).sort();
+      const tablesHtml = supKeys.map((supName, sIdx) => {
+        const rows = groupedBySup[supName];
+        const subQty = rows.reduce((a, b) => a + b.qty, 0);
+        return `
+          <div style="margin-top:14px; border:1px solid #c4b5fd; border-radius:6px; overflow:hidden; page-break-inside:avoid;">
+            <div style="background:#6d28d9; color:#fff; padding:7px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
+              <strong>SUB-TABEL ${sIdx + 1}: SUPPLIER ${supName}</strong>
+              <span>Subtotal PO: <strong>${subQty.toLocaleString("id-ID")} Unit</strong></span>
             </div>
             <table style="width:100%; border-collapse:collapse; font-size:11px;">
-              <thead>
-                <tr style="background:#eff6ff; color:#1e3a8a;">
-                  <th style="border:1px solid #cbd5e1; padding:6px; width:30px; text-align:center;">No</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px; width:84px;">Tanggal</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px;">Nama Inventaris / Token</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah / Nominal</th>
-                  <th style="border:1px solid #cbd5e1; padding:6px;">kWh / No. Token / Ket.</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${invRows.map((r, idx) => {
-                  const isTok = isTokenCurrencyItem(r);
-                  const qtyStr = isTok ? formatRp(r.Jumlah) : `${Number(r.Jumlah || 0).toLocaleString("id-ID")} ${r.Satuan || "Unit"}`;
-                  const infoParts = [];
-                  if (Number(r.Jumlah_kWh || 0) > 0) infoParts.push(`${Number(r.Jumlah_kWh).toLocaleString("id-ID")} kWh`);
-                  if (r.Nomor_Token_Ref && r.Nomor_Token_Ref !== "-") infoParts.push(`Token: ${r.Nomor_Token_Ref}`);
-                  if (r.Keterangan && r.Keterangan !== "-") infoParts.push(r.Keterangan);
-                  return `
-                    <tr>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${String(r.Tanggal || "").slice(0, 10)}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:bold;">${r.Nama_Item || "-"}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:bold;">${qtyStr}</td>
-                      <td style="border:1px solid #cbd5e1; padding:5px 6px;">${infoParts.join(" • ") || "-"}</td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
+              <thead><tr style="background:#f5f3ff; color:#5b21b6;">
+                <th style="border:1px solid #cbd5e1; padding:6px; width:34px; text-align:center;">No</th>
+                <th style="border:1px solid #cbd5e1; padding:6px;">Tgl Kirim</th>
+                <th style="border:1px solid #cbd5e1; padding:6px;">No. PO ASR</th>
+                <th style="border:1px solid #cbd5e1; padding:6px;">Nama Barang</th>
+                <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah PO</th>
+              </tr></thead>
+              <tbody>${rows.map((r, idx) => `<tr>
+                <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center;">${idx + 1}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px 6px;">${r.tgl}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:700;">${r.noPo}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px 6px; font-weight:700;">${r.nama}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:right; font-weight:800;">${r.qty.toLocaleString("id-ID")} ${r.satuan}</td>
+              </tr>`).join("")}</tbody>
             </table>
           </div>
         `;
-      }
-
-      const tokenSummaryVal = totalTokenKwh > 0
-        ? `${formatRp(totalTokenRp)} (${totalTokenKwh.toLocaleString("id-ID")} kWh)`
-        : formatRp(totalTokenRp);
+      }).join("");
 
       return {
-        filenameBase: `BA_Sarpras_Inventaris_${gerai.replace(/\s+/g, "_")}_${filterJenis}`,
-        title: "BERITA ACARA SARPRAS & INVENTARIS OPERASIONAL",
-        accentColor: "#0f766e",
+        docTitle: "BERITA ACARA PERENCANAAN PURCHASE ORDER (PO)",
+        docCode: "BA-PO-KDKMP",
+        accent: "#6d28d9",
         periodeLabel,
-        filterLabel: filterJenis === "ALL" ? "Semua (Sarpras & Inventaris)" : (filterJenis === "SARPRAS" ? "Sarpras (Aset & Kontrol Kondisi)" : "Inventaris Operasional & Token"),
-        summaryBoxes: [
-          { label: "Aset Sarpras Tercatat", value: `${sarprasRows.length} Item (${rusakCount} Perlu Servis)` },
-          { label: "Total Top Up Token PLN", value: tokenSummaryVal },
-          { label: "Pencatatan Inventaris Lain", value: `${invRows.filter(x => !isTokenCurrencyItem(x)).length} Penerimaan` }
-        ],
+        extraMeta: `<strong>Supplier:</strong> ${filterSup === "ALL" ? `Semua (${supKeys.length} Supplier)` : filterSup}`,
         tablesHtml,
-        photoCards,
-        photoSectionTitle: "LAMPIRAN BUKTI FOTO SARPRAS, STRUK TOKEN & INVENTARIS"
+        summaryHtml: `<div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:10px; font-size:11.5px;">
+          <div><span style="color:#5b21b6; font-weight:700; display:block; font-size:10px;">TOTAL BARIS PENGAJUAN PO</span><strong>${logs.length} Item PO</strong></div>
+          <div><span style="color:#5b21b6; font-weight:700; display:block; font-size:10px;">GRAND TOTAL KUANTITAS PO</span><strong style="color:#6d28d9; font-size:13px;">${grandQty.toLocaleString("id-ID")} Unit</strong></div>
+        </div>`,
+        photoCards: [],
+        statement: `Pada periode <strong>${periodeLabel}</strong>, gerai <strong>${gerai}</strong> telah mengajukan perencanaan kebutuhan barang (PO) per supplier sebagaimana tercantum pada tabel di atas.`
       };
     }
+
+    if (moduleType === "REJECT") {
+      const logs = getFilteredRejectLogs();
+      if (logs.length === 0) return null;
+      const filterSup = state.selectedRejectHistSupplier;
+      const periodeLabel = getPeriodLabel("reject");
+      let sumReject = 0;
+      const photoCards = [];
+      const seenPhotoUrls = new Set();
+
+      const rowsHtml = logs.map((r, idx) => {
+        const tgl = String(r.Tanggal_Kejadian || r.tanggal || "").slice(0, 10);
+        const sup = resolveItemSupplier(r, r.Supplier || r.supplier || "-");
+        const qRej = Number(r.Qty_Reject || 0);
+        sumReject += qRej;
+        const src = r.Foto_Reject_Base64 || r.foto_reject_base64 || r.Foto_Reject;
+        if (isValidPhotoRef(src) && !seenPhotoUrls.has(src)) {
+          seenPhotoUrls.add(src);
+          photoCards.push({
+            src,
+            title: `${formatDateIndo(tgl)} • ${r.Nama_Barang} (${sup})`,
+            desc: `Reject: ${qRej} ${r.Satuan} • Ket: ${r.Keterangan || "-"}`
+          });
+        }
+        return `<tr>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${tgl}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; font-weight:700;">${sup}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; font-weight:700;">${r.Nama_Barang}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${r.Qty_PO} / ${r.Qty_Aktual}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; font-weight:800; color:#dc2626;">${qRej.toLocaleString("id-ID")} ${r.Satuan}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${r.Keterangan || "-"}</td>
+        </tr>`;
+      }).join("");
+
+      return {
+        docTitle: "BERITA ACARA PRODUK REJECT / RETUR BARANG",
+        docCode: "BA-REJECT-KDKMP",
+        accent: "#dc2626",
+        periodeLabel,
+        extraMeta: `<strong>Supplier:</strong> ${filterSup === "ALL" ? "Semua Supplier" : filterSup}`,
+        tablesHtml: `<table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:11px;">
+          <thead><tr style="background:#fef2f2; color:#991b1b;">
+            <th style="border:1px solid #cbd5e1; padding:6px; width:32px; text-align:center;">No</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Tanggal</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Supplier</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Produk</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:center;">Kirim / Bagus</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Qty Reject</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Keterangan</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`,
+        summaryHtml: `<div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:10px; font-size:11.5px;">
+          <div><span style="color:#991b1b; font-weight:700; display:block; font-size:10px;">JUMLAH LAPORAN REJECT</span><strong>${logs.length} Laporan</strong></div>
+          <div><span style="color:#991b1b; font-weight:700; display:block; font-size:10px;">TOTAL UNIT REJECT</span><strong style="color:#dc2626; font-size:13px;">${sumReject.toLocaleString("id-ID")} Unit</strong></div>
+        </div>`,
+        photoCards,
+        statement: `Pada periode <strong>${periodeLabel}</strong>, telah ditemukan barang rusak/tidak sesuai (reject) pada penerimaan gerai <strong>${gerai}</strong> sebagaimana rincian dan foto bukti terlampir untuk proses retur/klaim.`
+      };
+    }
+
+    if (moduleType === "SARPRAS") {
+      const logs = getFilteredSarprasLogs();
+      if (logs.length === 0) return null;
+      const filterJenis = state.selectedSarprasHistJenis;
+      const periodeLabel = getPeriodLabel("sarpras");
+      let asetCount = 0, rusakCount = 0, tokenRp = 0;
+      const photoCards = [];
+      const seenPhotoUrls = new Set();
+
+      const rowsHtml = logs.map((r, idx) => {
+        const tgl = String(r.Tanggal || r.tanggal || "").slice(0, 10);
+        const jenis = String(r.Jenis || "SARPRAS").toUpperCase();
+        const isAset = jenis === "SARPRAS";
+        const isTok = isTokenCurrencyItem(r);
+        const qty = Number(r.Jumlah || 0);
+        const kwh = Number(r.Jumlah_kWh || 0);
+        const tokenRef = String(r.Nomor_Token_Ref || "-").trim();
+        const kondisi = String(r.Kondisi || "Baik").trim();
+
+        if (isAset) {
+          asetCount++;
+          const lowK = kondisi.toLowerCase();
+          if (lowK.includes("rusak") || lowK.includes("mati") || lowK.includes("servis")) rusakCount++;
+        } else if (isTok) {
+          tokenRp += qty;
+        }
+
+        const qtyTxt = isTok
+          ? `${formatRp(qty)}${kwh > 0 ? ` (${kwh.toLocaleString("id-ID")} kWh)` : ""}`
+          : `${qty.toLocaleString("id-ID")} ${r.Satuan || "Unit"}`;
+
+        const ketTxt = isTok && tokenRef && tokenRef !== "-"
+          ? `Token: ${tokenRef}${r.Keterangan && r.Keterangan !== "-" ? ` • ${r.Keterangan}` : ""}`
+          : (r.Keterangan && r.Keterangan !== "-" ? r.Keterangan : "-");
+
+        const src = r.Link_Foto || r.foto_base64;
+        if (isValidPhotoRef(src) && !seenPhotoUrls.has(src)) {
+          seenPhotoUrls.add(src);
+          photoCards.push({
+            src,
+            title: `${formatDateIndo(tgl)} • [${jenis}] ${r.Nama_Item}`,
+            desc: `${qtyTxt} • Kondisi/Info: ${isAset ? kondisi : ketTxt}`
+          });
+        }
+
+        return `<tr>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${tgl}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; font-weight:700;">${jenis}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; font-weight:700;">${r.Nama_Item || "-"}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px; text-align:right; font-weight:800;">${qtyTxt}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${isAset ? kondisi : "Aktif / Terpakai"}</td>
+          <td style="border:1px solid #cbd5e1; padding:6px;">${ketTxt}</td>
+        </tr>`;
+      }).join("");
+
+      return {
+        docTitle: "BERITA ACARA SARPRAS, KONTROL KONDISI (QC) & INVENTARIS",
+        docCode: "BA-SARPRAS-KDKMP",
+        accent: "#0f766e",
+        periodeLabel,
+        extraMeta: `<strong>Filter Jenis:</strong> ${filterJenis === "ALL" ? "Semua (Sarpras & Inventaris)" : filterJenis}`,
+        tablesHtml: `<table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:11px;">
+          <thead><tr style="background:#f0fdfa; color:#115e59;">
+            <th style="border:1px solid #cbd5e1; padding:6px; width:32px; text-align:center;">No</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Tanggal</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Jenis</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Nama Item</th>
+            <th style="border:1px solid #cbd5e1; padding:6px; text-align:right;">Jumlah / Nominal</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Kondisi</th>
+            <th style="border:1px solid #cbd5e1; padding:6px;">Keterangan / Token</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`,
+        summaryHtml: `<div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:10px; font-size:11.5px;">
+          <div><span style="color:#0f766e; font-weight:700; display:block; font-size:10px;">CATATAN SARPRAS (ASET)</span><strong>${asetCount} Item</strong></div>
+          <div><span style="color:#0f766e; font-weight:700; display:block; font-size:10px;">TOTAL TOP UP TOKEN PLN</span><strong style="color:#0f766e;">${formatRp(tokenRp)}</strong></div>
+          <div><span style="color:#92400e; font-weight:700; display:block; font-size:10px;">ASET PERLU PERBAIKAN (QC)</span><strong style="color:#b45309;">${rusakCount} Item</strong></div>
+        </div>`,
+        photoCards,
+        statement: `Pada periode <strong>${periodeLabel}</strong>, pencatatan sarana prasarana (aset gerai), hasil kontrol kondisi fisik (QC), serta inventaris operasional/token gerai <strong>${gerai}</strong> telah direkap sebagaimana rincian di atas.`
+      };
+    }
+
     return null;
   }
 
-  function renderPhotoGridHtml(photoCards, sectionTitle, accentColor, isForPng) {
+  function renderPhotoGalleryGridHtml(photoCards, startIndex, totalPhotos) {
     if (!photoCards || photoCards.length === 0) return "";
-    const PHOTOS_PER_PAGE = 10; // Grid 5 baris x 2 kolom (10 foto per halaman A4)
-    const maxImgH = isForPng ? "115px" : "122px";
-    const chunks = chunkArray(photoCards, PHOTOS_PER_PAGE);
-    const totalChunks = chunks.length;
-
-    return chunks.map((chunk, cIdx) => {
-      const startIdx = cIdx * PHOTOS_PER_PAGE;
-      const pageLabel = totalChunks > 1 ? `Halaman Lampiran ${cIdx + 1}/${totalChunks}` : "";
-      return `
-        <div style="${isForPng ? 'margin-top:12px;' : 'page-break-before: always; padding-top:2px;'}">
-          <div style="font-size:11px; font-weight:800; background:#f1f5f9; color:#0f172a; padding:5px 9px; border-left:4px solid ${accentColor}; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center;">
-            <span>${sectionTitle} (Foto #${startIdx + 1}–#${startIdx + chunk.length} dari ${photoCards.length})</span>
-            <span>${pageLabel}</span>
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-            ${chunk.map((p, idx) => {
-              const globalNum = startIdx + idx + 1;
-              return `
-                <div style="border:1px solid #94a3b8; border-radius:6px; padding:5px 6px; background:#fff; page-break-inside:avoid; text-align:center;">
-                  <div style="width:100%; height:${maxImgH}; display:flex; align-items:center; justify-content:center; background:#f8fafc; border-radius:4px; overflow:hidden;">
-                    <img src="${p.src}" alt="Bukti ${globalNum}" style="max-width:100%; max-height:${maxImgH}; width:auto; height:auto; object-fit:contain;" />
-                  </div>
-                  <div style="margin-top:4px; text-align:left; font-size:9px; line-height:1.25; color:#1e293b;">
-                    <strong>#${globalNum} • ${p.title}</strong><br>
-                    <span style="color:#475569; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.desc}</span>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+    return `
+      <div style="margin-top:14px; border-top:1.5px dashed #cbd5e1; padding-top:12px;">
+        <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:8px;">
+          LAMPIRAN DOKUMENTASI FOTO BUKTI (${startIndex + 1}–${startIndex + photoCards.length} dari ${totalPhotos} Foto)
         </div>
-      `;
-    }).join("");
-  }
-
-  // EXPORT FOTO PNG (MULTI-HALAMAN OTOMATIS AGAR TIDAK TERLALU PANJANG)
-  function chunkArray(arr, size) {
-    const res = [];
-    for (let i = 0; i < arr.length; i += size) {
-      res.push(arr.slice(i, i + size));
-    }
-    return res;
-  }
-
-  function buildPngPageWrapperHtml(ba, bodyHtml, pageNum, totalPages) {
-    const pageBadge = totalPages > 1 ? `Halaman ${pageNum} dari ${totalPages}` : "Halaman 1 dari 1";
-    const subHeader = pageNum === 1
-      ? `
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:10px 12px; margin-bottom:12px; font-size:11.5px;">
-          <div><strong>Periode:</strong> ${ba.periodeLabel}</div>
-          <div><strong>Filter:</strong> ${ba.filterLabel}</div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px;">
-          ${ba.summaryBoxes.map(sb => `
-            <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 10px;">
-              <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase;">${sb.label}</div>
-              <div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">${sb.value}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          ${photoCards.map(pc => `
+            <div style="border:1px solid #cbd5e1; border-radius:8px; padding:7px; background:#f8fafc; page-break-inside:avoid;">
+              <img src="${pc.src}" alt="${pc.title}" style="width:100%; height:170px; object-fit:contain; background:#fff; border-radius:5px; border:1px solid #e2e8f0;" />
+              <div style="font-size:10.5px; font-weight:800; color:#0f172a; margin-top:5px;">${pc.title}</div>
+              <div style="font-size:10px; color:#475569; margin-top:2px; line-height:1.35;">${pc.desc}</div>
             </div>
           `).join("")}
         </div>
-      `
-      : `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 12px; margin-bottom:12px; font-size:11px; color:#334155;">
-          <div><strong>Lanjutan Lampiran:</strong> ${ba.title}</div>
+      </div>
+    `;
+  }
+
+  function renderSignatureBlockHtml(ttdCfg, isForPng) {
+    const cfg = ttdCfg || state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
+    const roleMap = {
+      PENGURUS: "Pengurus KDKMP",
+      PENGAWAS: "Pengawas KDKMP",
+      ASR: "Admin Operasional ASR Cianjur",
+      CUSTOM: (cfg.customTitle && cfg.customTitle.trim()) ? cfg.customTitle.trim() : "Pihak Pendamping / Saksi"
+    };
+    const leftTitle = roleMap[cfg.role] || "Pengurus KDKMP";
+    const leftNameLine = (cfg.signerName && cfg.signerName.trim())
+      ? `<strong>${cfg.signerName.trim()}</strong>`
+      : "( ........................................ )";
+    const rightName = state.profile.manager || "........................................";
+
+    return `
+      <div style="margin-top:18px; page-break-inside:avoid; ${isForPng ? '' : 'break-inside:avoid;'}">
+        <div style="font-size:11px; color:#64748b; text-align:right; margin-bottom:8px;">Cianjur, ${formatDateIndo(getTodayWib())}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; text-align:center; font-size:11.5px;">
+          <div>
+            <div>Mengetahui / Menyetujui,</div>
+            <div style="font-weight:800; margin-top:2px;">${leftTitle}</div>
+            <div style="height:56px;"></div>
+            <div style="font-weight:700;">${leftNameLine}</div>
+          </div>
+          <div>
+            <div>Dibuat &amp; Dilaporkan Oleh,</div>
+            <div style="font-weight:800; margin-top:2px;">Manager Gerai KDKMP</div>
+            <div style="height:56px;"></div>
+            <div style="font-weight:800; text-decoration:underline;">${rightName}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildBaHeaderHtml(ba, gerai, pageIdx, totalPages) {
+    const pageTag = totalPages > 1 ? ` • Hal ${pageIdx + 1}/${totalPages}` : "";
+    return `
+      <div style="border-bottom:3px solid ${ba.accent}; padding-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <div style="font-size:15px; font-weight:900; color:${ba.accent}; letter-spacing:0.3px;">${ba.docTitle}</div>
+          <div style="font-size:11px; color:#475569; margin-top:2px;">Sistem Operasional &amp; Pelaporan KDKMP Kabupaten Cianjur${pageTag}</div>
+        </div>
+        <div style="text-align:right; font-size:10.5px; color:#334155; background:#f8fafc; border:1px solid #cbd5e1; padding:5px 8px; border-radius:6px;">
+          <div><strong>Kode:</strong> ${ba.docCode}</div>
+          <div><strong>Cetak:</strong> ${getTodayWib()}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:9px 11px; font-size:11.5px; line-height:1.55;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 14px;">
+          <div><strong>Nama Gerai:</strong> ${gerai}</div>
+          <div><strong>Kecamatan:</strong> ${state.profile.kecamatan}</div>
+          <div><strong>Manager Gerai:</strong> ${state.profile.manager || "-"}</div>
           <div><strong>Periode:</strong> ${ba.periodeLabel}</div>
         </div>
-      `;
-
-    return `
-      <div style="border:2px solid ${ba.accentColor}; border-radius:14px; overflow:hidden; background:#fff;">
-        <div style="background:linear-gradient(135deg,#0f172a,${ba.accentColor}); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <div>
-            <div style="font-size:10.5px; font-weight:700; letter-spacing:0.8px; opacity:0.88;">PT AGRINAS PANGAN NUSANTARA — KDKMP CIANJUR</div>
-            <div style="font-size:16.5px; font-weight:800; margin-top:3px;">${ba.title}</div>
-            <div style="font-size:11.5px; margin-top:4px; opacity:0.95;">
-              <strong>${formatNamaKdkmp(state.profile.nama_kdkmp)}</strong> (Kec. ${state.profile.kecamatan}) • Manager: ${state.profile.manager || "-"}
-            </div>
-          </div>
-          <div style="background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800; white-space:nowrap;">
-            ${pageBadge}
-          </div>
-        </div>
-        <div style="padding:16px 20px;">
-          ${subHeader}
-          ${bodyHtml}
-          <div style="margin-top:16px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:10.5px; color:#64748b; display:flex; justify-content:space-between;">
-            <span>Portal Operasional Manager KDKMP Cianjur • ${pageBadge}</span>
-            <span>Dicetak: ${formatDateIndo(getTodayWib())}</span>
-          </div>
-        </div>
+        ${ba.extraMeta ? `<div style="margin-top:4px;">${ba.extraMeta}</div>` : ""}
       </div>
     `;
   }
 
-  function renderNumberedPhotoChunkHtml(photoChunk, startIndex, totalPhotos, sectionTitle, accentColor) {
-    if (!photoChunk || photoChunk.length === 0) return "";
-    return `
-      <div>
-        <div style="font-size:11.5px; font-weight:800; background:#f1f5f9; color:#0f172a; padding:5px 9px; border-left:4px solid ${accentColor}; margin-bottom:8px;">
-          ${sectionTitle} (Foto #${startIndex + 1}–#${startIndex + photoChunk.length} dari ${totalPhotos} Dokumentasi)
-        </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
-          ${photoChunk.map((p, idx) => {
-            const globalNum = startIndex + idx + 1;
-            return `
-              <div style="border:1px solid #94a3b8; border-radius:7px; padding:6px; background:#fff; text-align:center;">
-                <div style="width:100%; height:122px; display:flex; align-items:center; justify-content:center; background:#f8fafc; border-radius:5px; overflow:hidden;">
-                  <img src="${p.src}" alt="Bukti ${globalNum}" style="max-width:100%; max-height:122px; width:auto; height:auto; object-fit:contain;" />
-                </div>
-                <div style="margin-top:4px; text-align:left; font-size:9.5px; line-height:1.25; color:#1e293b;">
-                  <strong>#${globalNum} • ${p.title}</strong><br>
-                  <span style="color:#475569; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.desc}</span>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-  }
+  function buildPngPagesHtmlList(ba, gerai) {
+    const allPhotos = ba.photoCards || [];
+    const photosPerPage = 4;
+    const pages = [];
 
-  async function renderStageToPngDataUrl(stage) {
-    const imgs = Array.from(stage.querySelectorAll("img"));
-    await Promise.all(imgs.map(img => new Promise(resolve => {
-      if (img.complete) return resolve();
-      img.onload = resolve;
-      img.onerror = resolve;
-      setTimeout(resolve, 3500);
-    })));
-
-    let canvas;
-    try {
-      canvas = await html2canvas(stage, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#ffffff" });
-      canvas.toDataURL("image/png");
-    } catch (corsErr) {
-      imgs.forEach(img => {
-        if (!String(img.src || "").startsWith("data:image")) {
-          const note = document.createElement("div");
-          note.style.cssText = "padding:14px;font-size:10px;color:#64748b;background:#f1f5f9;border-radius:6px;";
-          note.textContent = "Lampiran foto tersimpan di Google Drive (gunakan PDF BA untuk melihat foto penuh).";
-          img.replaceWith(note);
-        }
-      });
-      canvas = await html2canvas(stage, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: "#ffffff" });
+    if (allPhotos.length <= photosPerPage) {
+      pages.push(`
+        <div style="background:#ffffff; color:#0f172a; padding:20px 22px; width:720px; box-sizing:border-box;">
+          ${buildBaHeaderHtml(ba, gerai, 0, 1)}
+          <p style="font-size:11.5px; line-height:1.55; margin:10px 0 6px 0;">${ba.statement}</p>
+          ${ba.tablesHtml}
+          ${ba.summaryHtml}
+          ${renderPhotoGalleryGridHtml(allPhotos, 0, allPhotos.length)}
+          ${renderSignatureBlockHtml(state.ttdConfig, true)}
+        </div>
+      `);
+      return pages;
     }
-    return canvas.toDataURL("image/png");
+
+    const photoChunks = [];
+    for (let i = 0; i < allPhotos.length; i += photosPerPage) {
+      photoChunks.push(allPhotos.slice(i, i + photosPerPage));
+    }
+    const totalPages = 1 + photoChunks.length;
+
+    pages.push(`
+      <div style="background:#ffffff; color:#0f172a; padding:20px 22px; width:720px; box-sizing:border-box;">
+        ${buildBaHeaderHtml(ba, gerai, 0, totalPages)}
+        <p style="font-size:11.5px; line-height:1.55; margin:10px 0 6px 0;">${ba.statement}</p>
+        ${ba.tablesHtml}
+        ${ba.summaryHtml}
+        <div style="margin-top:12px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:700;">
+          Lampiran ${allPhotos.length} foto bukti dimuat pada halaman berikutnya (${photoChunks.length} halaman lampiran) agar hasil foto tetap jelas dan tidak terlalu panjang.
+        </div>
+        ${renderSignatureBlockHtml(state.ttdConfig, true)}
+      </div>
+    `);
+
+    photoChunks.forEach((chunk, cIdx) => {
+      const startIdx = cIdx * photosPerPage;
+      pages.push(`
+        <div style="background:#ffffff; color:#0f172a; padding:20px 22px; width:720px; box-sizing:border-box;">
+          ${buildBaHeaderHtml(ba, gerai, cIdx + 1, totalPages)}
+          ${renderPhotoGalleryGridHtml(chunk, startIdx, allPhotos.length)}
+          ${cIdx === photoChunks.length - 1 ? renderSignatureBlockHtml(state.ttdConfig, true) : ""}
+        </div>
+      `);
+    });
+
+    return pages;
+  }
+
+  function buildPrintPagesHtmlList(ba, gerai) {
+    const allPhotos = ba.photoCards || [];
+    const photosPerPage = 4;
+    const pages = [];
+
+    if (allPhotos.length <= photosPerPage) {
+      pages.push(`
+        <div class="ba-page">
+          ${buildBaHeaderHtml(ba, gerai, 0, 1)}
+          <p class="ba-stmt">${ba.statement}</p>
+          ${ba.tablesHtml}
+          ${ba.summaryHtml}
+          ${renderPhotoGalleryGridHtml(allPhotos, 0, allPhotos.length)}
+          ${renderSignatureBlockHtml(state.ttdConfig, false)}
+        </div>
+      `);
+      return pages;
+    }
+
+    const photoChunks = [];
+    for (let i = 0; i < allPhotos.length; i += photosPerPage) {
+      photoChunks.push(allPhotos.slice(i, i + photosPerPage));
+    }
+    const totalPages = 1 + photoChunks.length;
+
+    pages.push(`
+      <div class="ba-page page-break">
+        ${buildBaHeaderHtml(ba, gerai, 0, totalPages)}
+        <p class="ba-stmt">${ba.statement}</p>
+        ${ba.tablesHtml}
+        ${ba.summaryHtml}
+        <div class="lampiran-note">
+          Lampiran ${allPhotos.length} foto bukti dimuat pada halaman berikutnya (${photoChunks.length} halaman lampiran).
+        </div>
+        ${renderSignatureBlockHtml(state.ttdConfig, false)}
+      </div>
+    `);
+
+    photoChunks.forEach((chunk, cIdx) => {
+      const startIdx = cIdx * photosPerPage;
+      const isLast = cIdx === photoChunks.length - 1;
+      pages.push(`
+        <div class="ba-page ${isLast ? "" : "page-break"}">
+          ${buildBaHeaderHtml(ba, gerai, cIdx + 1, totalPages)}
+          ${renderPhotoGalleryGridHtml(chunk, startIdx, allPhotos.length)}
+          ${isLast ? renderSignatureBlockHtml(state.ttdConfig, false) : ""}
+        </div>
+      `);
+    });
+
+    return pages;
+  }
+
+  async function waitForStageImages(stageEl, timeoutMs = 4000) {
+    const imgs = Array.from(stageEl.querySelectorAll("img"));
+    if (imgs.length === 0) return;
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+      if (img.complete && img.naturalWidth > 0) return resolve();
+      const timer = setTimeout(() => {
+        img.style.display = "none";
+        resolve();
+      }, timeoutMs);
+      img.onload = () => { clearTimeout(timer); resolve(); };
+      img.onerror = () => {
+        img.style.display = "none";
+        resolve();
+      };
+    })));
   }
 
   async function exportReportPng(moduleType) {
+    if (!state.profile) return openGeraiModal();
+    if (typeof html2canvas === "undefined") {
+      return alert("Library pembuat gambar belum termuat. Periksa koneksi internet.");
+    }
     const ba = buildBeritaAcaraInnerHtml(moduleType, true);
-    if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
-    if (typeof html2canvas === "undefined") return showToast("Library render foto belum siap, cek koneksi internet.");
+    if (!ba) return showToast("Tidak ada data riwayat pada filter saat ini untuk dibuatkan foto BA.");
 
-    const totalFotos = ba.photoCards.length;
+    const gerai = formatNamaKdkmp(state.profile.nama_kdkmp).replace(/\s+/g, "_");
+    const periodTag = getPeriodTagForFilename(moduleType);
+    const baseFilename = `${ba.docCode}_${gerai}_${periodTag}`;
+
     showExportLoading(
-      "Membuat Foto Berita Acara (PNG)",
-      totalFotos > 0
-        ? `Ditemukan ${totalFotos} foto lampiran bukti. Mengunduh foto & membagi ke beberapa halaman agar proporsional...`
-        : "Sedang menyusun tabel Berita Acara ke gambar resolusi tinggi...",
-      totalFotos > 0 ? `Mengambil foto: 0 dari ${totalFotos}...` : "Menyusun tata letak...",
-      10
+      "Menyiapkan Foto Berita Acara (PNG)...",
+      "Sedang memuat lampiran foto bukti & menyusun halaman laporan...",
+      "Mengambil foto bukti...",
+      15
     );
 
     try {
-      await hydrateBaPhotos(ba, true, (done, tot) => {
-        const pct = 12 + Math.round((done / tot) * 48);
-        updateExportLoading(`Mengambil foto lampiran: ${done} dari ${tot} selesai...`, pct);
+      await hydrateBaPhotos(ba, true, (done, total) => {
+        const pct = 15 + Math.round((done / Math.max(1, total)) * 35);
+        updateExportLoading(`Memuat foto bukti (${done}/${total})...`, pct);
       });
 
-      // Susun pembagian halaman:
-      // Halaman 1: Ringkasan + Tabel Data (tanpa foto jika ada foto, agar tinggi halaman 1 ringkas & rapi)
-      // Halaman 2, 3, dst.: Maksimal 4 foto (grid 2x2) per halaman sehingga proporsi tiap halaman mirip A4 Portrait
-      const pageBodies = [];
-      if (totalFotos === 0) {
-        pageBodies.push(ba.tablesHtml);
-      } else {
-        pageBodies.push(`
-          ${ba.tablesHtml}
-          <div style="margin-top:12px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:8px; padding:8px 12px; font-size:11px; font-weight:700;">
-            📎 Lampiran ${totalFotos} foto bukti dokumentasi disajikan terpisah pada halaman berikutnya agar gambar jelas & tidak kepanjangan.
-          </div>
-        `);
-        const PHOTOS_PER_PAGE = 10; // Grid 5 baris x 2 kolom (10 foto per halaman)
-        const photoChunks = chunkArray(ba.photoCards, PHOTOS_PER_PAGE);
-        photoChunks.forEach((chunk, cIdx) => {
-          const startIdx = cIdx * PHOTOS_PER_PAGE;
-          pageBodies.push(renderNumberedPhotoChunkHtml(chunk, startIdx, totalFotos, ba.photoSectionTitle, ba.accentColor));
+      updateExportLoading("Menyusun tata letak halaman BA...", 55, "Sedang merender gambar per halaman...");
+      const stage = document.getElementById("pngRenderStage");
+      const pageHtmlList = buildPngPagesHtmlList(ba, formatNamaKdkmp(state.profile.nama_kdkmp));
+      const renderedPages = [];
+
+      for (let i = 0; i < pageHtmlList.length; i++) {
+        const pct = 60 + Math.round(((i + 0.5) / pageHtmlList.length) * 35);
+        updateExportLoading(`Mencetak halaman PNG ${i + 1} dari ${pageHtmlList.length}...`, pct);
+        stage.innerHTML = pageHtmlList[i];
+        await waitForStageImages(stage, 3500);
+        await new Promise(r => setTimeout(r, 120));
+
+        const targetNode = stage.firstElementChild || stage;
+        const canvas = await html2canvas(targetNode, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+        renderedPages.push({
+          pageNum: i + 1,
+          totalPages: pageHtmlList.length,
+          dataUrl: canvas.toDataURL("image/png"),
+          filename: pageHtmlList.length > 1 ? `${baseFilename}_Hal_${i + 1}.png` : `${baseFilename}.png`
         });
       }
 
-      const totalPages = pageBodies.length;
-      const stage = document.getElementById("pngRenderStage");
-      const renderedPages = [];
-      const todayStr = getTodayWib();
-
-      for (let i = 0; i < totalPages; i++) {
-        const pageNum = i + 1;
-        const pct = 62 + Math.round((pageNum / totalPages) * 34);
-        updateExportLoading(
-          `Merender halaman ${pageNum} dari ${totalPages}...`,
-          pct,
-          totalPages > 1 ? `Membagi dokumen menjadi ${totalPages} halaman PNG agar mudah dibaca & dikirim via WhatsApp...` : "Merender gambar PNG..."
-        );
-
-        stage.innerHTML = buildPngPageWrapperHtml(ba, pageBodies[i], pageNum, totalPages);
-        const dataUrl = await renderStageToPngDataUrl(stage);
-        const pageSuffix = totalPages > 1 ? `_Hal${pageNum}dari${totalPages}` : "";
-        const filename = `${ba.filenameBase}${pageSuffix}_${todayStr}.png`;
-        renderedPages.push({ pageNum, totalPages, dataUrl, filename });
-      }
-
+      stage.innerHTML = "";
       state.lastPngPages = renderedPages;
       state.lastPngDataUrl = renderedPages[0].dataUrl;
       state.lastPngFilename = renderedPages[0].filename;
 
+      updateExportLoading("Selesai! Menampilkan pratinjau...", 100);
+      await new Promise(r => setTimeout(r, 150));
       hideExportLoading();
-
-      document.getElementById("pngPreviewTitle").textContent = ba.title;
-      document.getElementById("pngPageBadge").textContent = `${totalPages} Halaman PNG Siap Disimpan`;
-
-      const pagesContainer = document.getElementById("pngPagesContainer");
-      pagesContainer.innerHTML = renderedPages.map((pg, idx) => `
-        <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; text-align:left;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
-            <span style="font-size:12px; font-weight:800; color:#0f172a;">Halaman ${pg.pageNum} dari ${pg.totalPages}</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px; font-size:11px;" onclick="downloadPngPageIndex(${idx})">Unduh Hal ${pg.pageNum}</button>
-              <button type="button" class="btn btn-success btn-sm" style="padding:5px 9px; font-size:11px;" onclick="sharePngPageIndex(${idx})">Bagikan / Simpan</button>
-            </div>
-          </div>
-          <img src="${pg.dataUrl}" alt="Halaman ${pg.pageNum}" style="width:100%; border-radius:6px; border:1px solid #e2e8f0; display:block;" />
-        </div>
-      `).join("");
-
-      document.getElementById("pngPreviewModal").style.display = "flex";
-
-      // Unduh otomatis halaman 1 (dan halaman berikutnya berurutan jika multi-halaman)
-      await downloadAllPngPages(true);
-
-      showToast(totalPages > 1 ? `Berita Acara dibagi menjadi ${totalPages} halaman PNG!` : "Foto Berita Acara berhasil dibuat!");
-    } catch (e) {
+      openPngPreviewModal(ba.docTitle, renderedPages);
+    } catch (err) {
       hideExportLoading();
-      alert("Gagal membuat foto laporan: " + e.message);
-    } finally {
-      const stageEl = document.getElementById("pngRenderStage");
-      if (stageEl) stageEl.innerHTML = "";
+      alert("Gagal membuat foto PNG: " + err.message);
     }
+  }
+
+  function openPngPreviewModal(title, pages) {
+    const list = Array.isArray(pages) ? pages : [{ pageNum: 1, totalPages: 1, dataUrl: pages, filename: state.lastPngFilename }];
+    document.getElementById("pngPreviewTitle").textContent = title || "Foto Berita Acara";
+    document.getElementById("pngPageBadge").textContent = `Total ${list.length} Halaman`;
+
+    const container = document.getElementById("pngPagesContainer");
+    container.innerHTML = list.map((p, idx) => `
+      <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+          <span style="font-size:11.5px; font-weight:800; color:#1e3a8a;">Halaman ${idx + 1} dari ${list.length}</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px; font-size:11px;" onclick="downloadSinglePngPage(${idx})">Unduh</button>
+            <button type="button" class="btn btn-success btn-sm" style="padding:5px 9px; font-size:11px;" onclick="shareSinglePngPage(${idx})">Bagikan / Simpan</button>
+          </div>
+        </div>
+        <img src="${p.dataUrl}" alt="Halaman ${idx + 1}" style="width:100%; border-radius:6px; border:1px solid #e2e8f0;" />
+      </div>
+    `).join("");
+
+    document.getElementById("pngPreviewModal").style.display = "flex";
   }
 
   function closePngPreviewModal() {
     document.getElementById("pngPreviewModal").style.display = "none";
   }
 
-  function triggerSingleAnchorDownload(dataUrl, filename) {
-    const a = document.createElement("a");
-    a.style.display = "none";
-    a.href = dataUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      if (a.parentNode) document.body.removeChild(a);
-    }, 2000);
+  function dataUrlToFile(dataUrl, filename) {
+    const arr = dataUrl.split(",");
+    const mime = (arr[0].match(/:(.*?);/) || [])[1] || "image/png";
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
+    return new File([u8arr], filename, { type: mime });
   }
 
-  function downloadPngPageIndex(idx) {
-    const pg = (state.lastPngPages || [])[idx];
-    if (!pg) return;
-    triggerSingleAnchorDownload(pg.dataUrl, pg.filename);
-    showToast(`Mengunduh Halaman ${pg.pageNum} dari ${pg.totalPages}...`);
+  function downloadSinglePngPage(idx) {
+    const page = state.lastPngPages[idx];
+    if (!page || !page.dataUrl) return;
+    const link = document.createElement("a");
+    link.href = page.dataUrl;
+    link.download = page.filename || `BA_Hal_${idx + 1}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Mengunduh Halaman ${idx + 1}...`);
   }
 
-  async function downloadAllPngPages(silent) {
-    const pages = state.lastPngPages || [];
-    if (pages.length === 0) return;
-    if (!silent) showToast(`Mengunduh ${pages.length} file PNG...`);
-    for (let i = 0; i < pages.length; i++) {
-      triggerSingleAnchorDownload(pages[i].dataUrl, pages[i].filename);
-      if (i < pages.length - 1) {
-        await new Promise(r => setTimeout(r, 450));
-      }
-    }
+  function downloadAllPngPages() {
+    if (!state.lastPngPages || state.lastPngPages.length === 0) return;
+    state.lastPngPages.forEach((p, i) => {
+      setTimeout(() => {
+        const link = document.createElement("a");
+        link.href = p.dataUrl;
+        link.download = p.filename || `BA_Hal_${i + 1}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }, i * 320);
+    });
+    showToast(`Mengunduh ${state.lastPngPages.length} halaman PNG...`);
   }
 
-  async function sharePngPageIndex(idx) {
-    const pg = (state.lastPngPages || [])[idx];
-    if (!pg) return;
+  async function shareSinglePngPage(idx) {
+    const page = state.lastPngPages[idx];
+    if (!page || !page.dataUrl) return;
     try {
-      const res = await fetch(pg.dataUrl);
-      const blob = await res.blob();
-      const file = new File([blob], pg.filename, { type: "image/png" });
+      const file = dataUrlToFile(page.dataUrl, page.filename || `BA_Hal_${idx + 1}.png`);
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: pg.filename,
-          text: `Berita Acara Operasional KDKMP Cianjur (Halaman ${pg.pageNum}/${pg.totalPages})`
+          title: page.filename,
+          text: `Berita Acara KDKMP — Halaman ${idx + 1}`
         });
         return;
       }
-    } catch (err) {
-      console.warn("Web Share halaman gagal:", err);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
     }
-    triggerSingleAnchorDownload(pg.dataUrl, pg.filename);
+    downloadSinglePngPage(idx);
   }
 
   async function shareAllPngPages() {
-    const pages = state.lastPngPages || [];
-    if (pages.length === 0) return;
+    if (!state.lastPngPages || state.lastPngPages.length === 0) return;
     try {
-      const files = [];
-      for (const pg of pages) {
-        const res = await fetch(pg.dataUrl);
-        const blob = await res.blob();
-        files.push(new File([blob], pg.filename, { type: "image/png" }));
-      }
+      const files = state.lastPngPages.map((p, i) => dataUrlToFile(p.dataUrl, p.filename || `BA_Hal_${i + 1}.png`));
       if (navigator.canShare && navigator.canShare({ files })) {
         await navigator.share({
           files,
-          title: pages[0].filename,
-          text: `Berita Acara Operasional KDKMP Cianjur (${pages.length} Halaman)`
+          title: "Berita Acara KDKMP",
+          text: `Berita Acara KDKMP (${files.length} halaman)`
         });
         return;
       }
-    } catch (err) {
-      console.warn("Web Share multi-file tidak didukung:", err);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
     }
-    await downloadAllPngPages(false);
+    downloadAllPngPages();
   }
 
-  // PENGATURAN PENANDA TANGAN PDF BERITA ACARA
-  function getTtdLeftInfo() {
-    const cfg = state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
-    const geraiName = (state.profile && state.profile.nama_kdkmp) ? formatNamaKdkmp(state.profile.nama_kdkmp) : "KDKMP";
-    let topLabel = "Mengetahui / Menyetujui,";
-    let roleTitle = `Pengurus ${geraiName}`;
-
-    if (cfg.role === "PENGURUS") {
-      topLabel = "Mengetahui / Menyetujui,";
-      roleTitle = `Pengurus ${geraiName}`;
-    } else if (cfg.role === "PENGAWAS") {
-      topLabel = "Mengetahui / Mengawasi,";
-      roleTitle = `Pengawas ${geraiName}`;
-    } else if (cfg.role === "ASR") {
-      topLabel = "Mengetahui / Verifikasi Pusat,";
-      roleTitle = "Admin Operasional ASR Cianjur";
-    } else if (cfg.role === "CUSTOM") {
-      topLabel = "Mengetahui / Menyetujui,";
-      roleTitle = (cfg.customTitle || "").trim() || `Pengurus ${geraiName}`;
-    }
-
-    const cleanName = (cfg.signerName || "").trim();
-    const signatureLine = cleanName
-      ? `<strong>( ${cleanName} )</strong>`
-      : `( ........................................ )`;
-
-    return { topLabel, roleTitle, signatureLine };
+  function getPeriodTagForFilename(moduleType) {
+    const prefixMap = { MASUK: "masuk", SALES: "sales", PO: "po", REJECT: "reject", SARPRAS: "sarpras" };
+    const prefix = prefixMap[moduleType] || "masuk";
+    const mode = document.getElementById(`${prefix}FilterMode`)?.value || "LAST_30";
+    if (mode === "MONTH") return document.getElementById(`${prefix}FilterMonth`)?.value || "Bulanan";
+    if (mode === "DATE") return document.getElementById(`${prefix}FilterDate`)?.value || getTodayWib();
+    return "30Hari_Terakhir";
   }
 
-  function selectTtdRole(role) {
-    if (!state.ttdConfig) state.ttdConfig = { role: "PENGURUS", customTitle: "", signerName: "" };
-    state.ttdConfig.role = role;
+  function selectTtdRole(roleKey) {
+    state.ttdConfig.role = roleKey;
     document.querySelectorAll("#ttdRoleOptions .bank-pill").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-role") === role);
+      btn.classList.toggle("active", btn.getAttribute("data-role") === roleKey);
     });
-    document.getElementById("wrapTtdCustomTitle").style.display = role === "CUSTOM" ? "block" : "none";
+    document.getElementById("wrapTtdCustomTitle").style.display = roleKey === "CUSTOM" ? "block" : "none";
+    if (roleKey === "CUSTOM") {
+      setTimeout(() => document.getElementById("inpTtdCustomTitle").focus(), 80);
+    }
+  }
+
+  function closeTtdPickerModal() {
+    state.pendingPdfModule = null;
+    document.getElementById("ttdPickerModal").style.display = "none";
   }
 
   function exportReportPdf(moduleType) {
+    if (!state.profile) return openGeraiModal();
     const ba = buildBeritaAcaraInnerHtml(moduleType, false);
-    if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
+    if (!ba) return showToast("Tidak ada data riwayat pada filter saat ini untuk dicetak ke PDF.");
 
     state.pendingPdfModule = moduleType;
     const cfg = state.ttdConfig || { role: "PENGURUS", customTitle: "", signerName: "" };
@@ -4938,16 +4831,12 @@
     document.getElementById("ttdPickerModal").style.display = "flex";
   }
 
-  function closeTtdPickerModal() {
-    document.getElementById("ttdPickerModal").style.display = "none";
-  }
-
-  function confirmAndGeneratePdf() {
+  async function confirmAndGeneratePdf() {
     const moduleType = state.pendingPdfModule;
-    if (!moduleType) return closeTtdPickerModal();
+    if (!moduleType || !state.profile) return;
 
     state.ttdConfig = {
-      role: (state.ttdConfig && state.ttdConfig.role) ? state.ttdConfig.role : "PENGURUS",
+      role: state.ttdConfig.role || "PENGURUS",
       customTitle: document.getElementById("inpTtdCustomTitle").value.trim(),
       signerName: document.getElementById("inpTtdSignerName").value.trim()
     };
@@ -4955,152 +4844,79 @@
       localStorage.setItem("kdkmp_ttd_config", JSON.stringify(state.ttdConfig));
     } catch (_) {}
 
-    closeTtdPickerModal();
-    executeExportReportPdf(moduleType);
-  }
+    document.getElementById("ttdPickerModal").style.display = "none";
+    state.pendingPdfModule = null;
 
-  // EXPORT PDF BERITA ACARA RESMI
-  async function executeExportReportPdf(moduleType) {
     const ba = buildBeritaAcaraInnerHtml(moduleType, false);
-    if (!ba) return showToast("Tidak ada data riwayat pada periode / filter ini!");
+    if (!ba) return showToast("Tidak ada data riwayat pada filter saat ini.");
 
-    const ttdLeft = getTtdLeftInfo();
-    const printWin = window.open("", "_blank");
-    if (!printWin) return alert("Izinkan pop-up browser untuk mencetak / menyimpan PDF Berita Acara.");
+    showExportLoading(
+      "Menyiapkan Berita Acara PDF...",
+      "Sedang menyiapkan lampiran foto bukti & halaman cetak...",
+      "Menyiapkan halaman PDF...",
+      30
+    );
 
-    printWin.document.open();
-    printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menyiapkan Berita Acara...</title></head><body style="font-family:Arial,sans-serif;padding:28px;text-align:center;color:#0f172a;background:#f8fafc;"><h3>⏳ Sedang Menyiapkan Dokumen &amp; Foto Berita Acara...</h3><p style="color:#475569;font-size:14px;">Mohon tunggu sebentar, jangan tutup tab ini. Jendela simpan/cetak PDF akan muncul otomatis.</p></body></html>`);
+    try {
+      await hydrateBaPhotos(ba, false, (done, total) => {
+        const pct = 30 + Math.round((done / Math.max(1, total)) * 55);
+        updateExportLoading(`Menyiapkan lampiran foto (${done}/${total})...`, pct);
+      });
 
-    await hydrateBaPhotos(ba, false);
+      const gerai = formatNamaKdkmp(state.profile.nama_kdkmp);
+      const printPages = buildPrintPagesHtmlList(ba, gerai);
+      const docHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>${ba.docTitle} — ${gerai}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; color: #0f172a; background: #fff; }
+    .ba-page { width: 100%; }
+    .page-break { page-break-after: always; break-after: page; }
+    .ba-stmt { font-size: 11.5px; line-height: 1.55; margin: 10px 0 6px 0; }
+    .lampiran-note { margin-top: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { font-size: 11px; }
+    .no-print { text-align: center; margin-bottom: 14px; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button type="button" onclick="window.print()" style="padding:10px 18px; font-size:13px; font-weight:bold; background:#1e3a8a; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+      Cetak / Simpan sebagai PDF
+    </button>
+  </div>
+  ${printPages.join("")}
+</body>
+</html>`;
 
-    printWin.document.open();
-    printWin.document.write(`
-      <!DOCTYPE html>
-      <html lang="id">
-      <head>
-        <meta charset="UTF-8" />
-        <title>${ba.title} - ${formatNamaKdkmp(state.profile.nama_kdkmp)}</title>
-        <style>
-          @page { size: A4 portrait; margin: 14mm; }
-          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11.5px; line-height: 1.42; margin: 0; }
-          .kop { border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 12px; text-align: center; }
-          .kop h2 { margin: 0; font-size: 15.5px; text-transform: uppercase; letter-spacing: 0.4px; color: ${ba.accentColor}; }
-          .kop p { margin: 3px 0 0 0; font-size: 10.5px; color: #334155; }
-          .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5px; }
-          .meta-table td { padding: 3px 5px; vertical-align: top; }
-          .sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-          .sum-box { border: 1.5px solid #94a3b8; border-radius: 6px; padding: 8px 10px; background: #f8fafc; }
-          .sum-lbl { font-size: 9.5px; font-weight: bold; color: #475569; text-transform: uppercase; }
-          .sum-val { font-size: 13px; font-weight: bold; color: #0f172a; margin-top: 2px; }
-          .ttd-wrap { margin-top: 26px; display: flex; justify-content: space-between; page-break-inside: avoid; }
-          .ttd-box { width: 42%; text-align: center; }
-          .ttd-space { height: 60px; }
-          #pdfLoadBanner { background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:10px 14px; border-radius:8px; margin-bottom:12px; font-weight:bold; font-size:12px; text-align:center; }
-          @media print { #pdfLoadBanner { display: none !important; } }
-        </style>
-      </head>
-      <body>
-        <div id="pdfLoadBanner">⏳ Memuat <span id="pdfImgCount">0</span> lampiran foto bukti... Jendela cetak PDF akan terbuka otomatis.</div>
+      updateExportLoading("Membuka jendela cetak PDF...", 95);
+      await new Promise(r => setTimeout(r, 150));
+      hideExportLoading();
 
-        <div class="kop">
-          <h2>${ba.title}</h2>
-          <p>KOPERASI DESA/KELURAHAN MERAH PUTIH (KDKMP) — PT AGRINAS PANGAN NUSANTARA</p>
-        </div>
-
-        <table class="meta-table">
-          <tr>
-            <td style="width:145px;"><strong>Nama Gerai KDKMP</strong></td>
-            <td>: ${formatNamaKdkmp(state.profile.nama_kdkmp)}</td>
-            <td style="width:125px;"><strong>Periode Laporan</strong></td>
-            <td>: ${ba.periodeLabel}</td>
-          </tr>
-          <tr>
-            <td><strong>Kecamatan</strong></td>
-            <td>: ${state.profile.kecamatan}, Kab. Cianjur</td>
-            <td><strong>Filter Data</strong></td>
-            <td>: ${ba.filterLabel}</td>
-          </tr>
-          <tr>
-            <td><strong>Manager Gerai</strong></td>
-            <td>: ${state.profile.manager || "-"}</td>
-            <td><strong>Tanggal Cetak</strong></td>
-            <td>: ${formatDateIndo(getTodayWib())}</td>
-          </tr>
-        </table>
-
-        <div class="sum-grid">
-          ${ba.summaryBoxes.map(sb => `
-            <div class="sum-box">
-              <div class="sum-lbl">${sb.label}</div>
-              <div class="sum-val">${sb.value}</div>
-            </div>
-          `).join("")}
-        </div>
-
-        ${ba.tablesHtml}
-
-        <div class="ttd-wrap">
-          <div class="ttd-box">
-            <div>${ttdLeft.topLabel}</div>
-            <div style="font-weight:bold;">${ttdLeft.roleTitle}</div>
-            <div class="ttd-space"></div>
-            <div>${ttdLeft.signatureLine}</div>
-          </div>
-          <div class="ttd-box">
-            <div>Cianjur, ${formatDateIndo(getTodayWib())}</div>
-            <div style="font-weight:bold;">Manager ${formatNamaKdkmp(state.profile.nama_kdkmp)}</div>
-            <div class="ttd-space"></div>
-            <div><strong>( ${state.profile.manager || "........................................"} )</strong></div>
-          </div>
-        </div>
-
-        ${renderPhotoGridHtml(ba.photoCards, ba.photoSectionTitle, ba.accentColor, false)}
-
-        <script>
-          function triggerPrintWhenImagesReady() {
-            var imgs = Array.from(document.images || []);
-            var banner = document.getElementById("pdfLoadBanner");
-            var countEl = document.getElementById("pdfImgCount");
-            if (imgs.length === 0) {
-              if (banner) banner.style.display = "none";
-              setTimeout(function() { window.print(); }, 250);
-              return;
-            }
-            var doneCount = 0;
-            var printed = false;
-            if (countEl) countEl.textContent = "0 / " + imgs.length;
-            function checkDone() {
-              if (printed) return;
-              doneCount++;
-              if (countEl) countEl.textContent = doneCount + " / " + imgs.length;
-              if (doneCount >= imgs.length) {
-                printed = true;
-                if (banner) banner.style.display = "none";
-                setTimeout(function() { window.print(); }, 250);
-              }
-            }
-            imgs.forEach(function(img) {
-              if (img.complete) checkDone();
-              else {
-                img.onload = checkDone;
-                img.onerror = checkDone;
-              }
-            });
-            setTimeout(function() {
-              if (!printed) {
-                printed = true;
-                if (banner) banner.style.display = "none";
-                window.print();
-              }
-            }, 3500);
-          }
-          if (document.readyState === "complete") triggerPrintWhenImagesReady();
-          else window.onload = triggerPrintWhenImagesReady;
-        <\/script>
-      </body>
-      </html>
-    `);
-    printWin.document.close();
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(docHtml);
+        win.document.close();
+        setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 500);
+      } else {
+        const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${ba.docCode}_${gerai.replace(/\s+/g, "_")}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (err) {
+      hideExportLoading();
+      alert("Gagal menyiapkan PDF Berita Acara: " + err.message);
+    }
   }
 </script>
 </body>
