@@ -45,17 +45,17 @@
     .filter-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .f-group { display: flex; flex-direction: column; gap: 4px; min-width: 145px; flex: 1; }
     .f-group label { font-size: 10.5px; font-weight: 700; color: #475569; text-transform: uppercase; }
-    .f-group select, .f-group input, .f-group textarea { padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; font-weight: 600; color: var(--text); }
-    .f-group select:focus, .f-group input:focus, .f-group textarea:focus { outline: none; border-color: var(--accent); }
+    .f-group select, .f-group input { padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; font-weight: 600; color: var(--text); }
+    .f-group select:focus, .f-group input:focus { outline: none; border-color: var(--accent); }
 
-    .container { max-width: 1360px; margin: 0 auto; padding: 14px 16px 48px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .container { max-width: 1320px; margin: 0 auto; padding: 14px 16px 48px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi-card { background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; }
     .kpi-card:hover { border-color: var(--accent); }
     .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 4px; }
     .kpi-sub { font-size: 11px; color: #475569; margin-top: 2px; }
 
     .tab-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
@@ -63,8 +63,6 @@
     .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .tab-btn.reject-btn { color: var(--danger); border-color: #fca5a5; }
     .tab-btn.reject-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .tab-btn.sarpras-btn { color: #047857; border-color: #6ee7b7; }
-    .tab-btn.sarpras-btn.active { background: #059669; border-color: #059669; color: #fff; }
 
     .panel { display: none; background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
     .panel.active { display: block; }
@@ -73,11 +71,9 @@
     .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 13px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
     .btn-dark { background: #0f172a; color: #fff; }
     .btn-outline { background: #fff; color: #0f172a; border: 1.5px solid #94a3b8; }
     .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
@@ -93,8 +89,6 @@
     .proof-link.tf:hover { background: #d1fae5; }
     .proof-link.rej { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
     .proof-link.rej:hover { background: #fee2e2; }
-    .proof-link.pdf { border-color: #c4b5fd; background: #f5f3ff; color: #6d28d9; }
-    .proof-link.pdf:hover { background: #ede9fe; }
 
     .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -110,28 +104,8 @@
     .b-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .b-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
-    .token-box {
-      background: linear-gradient(135deg, #f8fafc, #eff6ff);
-      border: 1.5px solid #93c5fd;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-    .token-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    @media (max-width: 1024px) { .token-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .token-grid { grid-template-columns: 1fr; } }
-
-    .sub-pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .sub-pill { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; cursor: pointer; color: #334155; }
-    .sub-pill.active { background: #0f172a; border-color: #0f172a; color: #fff; }
-
     #photoModal { position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 9995; display: none; align-items: center; justify-content: center; padding: 16px; }
-    .photo-modal-box { background: #fff; max-width: 680px; width: 100%; border-radius: 14px; padding: 14px; text-align: center; max-height: 92vh; overflow-y: auto; }
+    .photo-modal-box { background: #fff; max-width: 640px; width: 100%; border-radius: 14px; padding: 14px; text-align: center; max-height: 92vh; overflow-y: auto; }
     .photo-modal-box img { max-width: 100%; max-height: 66vh; border-radius: 8px; border: 1px solid #cbd5e1; }
     .part-switcher { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
     .part-pill { padding: 5px 10px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 11.5px; font-weight: 800; cursor: pointer; color: #334155; }
@@ -166,7 +140,6 @@
       Jika file belum otomatis masuk ke Galeri HP, ketuk tombol <strong>Bagikan / Simpan ke Galeri</strong> di bawah atau tekan & tahan gambar.
     </div>
     <img id="photoModalImg" src="" alt="Bukti Lampiran" onerror="handleModalImgError()" />
-    <iframe id="photoModalFrame" src="" style="display:none; width:100%; height:66vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>
     <div id="photoModalFallbackMsg" style="display:none; padding:18px; background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; font-size:12.5px; color:#334155;">
       Pratinjau langsung tidak dapat dimuat di browser ini. Silakan klik tombol <strong>Buka Tab Baru ↗</strong> di kanan atas untuk melihat file asli.
     </div>
@@ -180,7 +153,7 @@
 <header>
   <div>
     <h1 class="h-title">DASHBOARD PUSAT ASR — MONITORING & VALIDASI KDKMP CIANJUR</h1>
-    <div class="h-sub">PT Agrinas Pangan Nusantara • Kepatuhan, Barang Masuk (DO), Sales, PO, Produk Reject & Sarpras / Token</div>
+    <div class="h-sub">PT Agrinas Pangan Nusantara • Rekap Kepatuhan Harian, Barang Masuk (DO), Omset & Setoran, Approval PO & Laporan Reject</div>
   </div>
   <div class="h-actions">
     <span id="connStatus" class="badge-conn conn-local" title="Status Koneksi">Menyiapkan Data...</span>
@@ -248,17 +221,12 @@
     <div class="kpi-card" onclick="switchTabById('tab-po')">
       <div class="kpi-lbl">Pengajuan PO</div>
       <div class="kpi-val" id="kpiPo" style="color:#d97706;">0 PO</div>
-      <div class="kpi-sub" id="kpiPoPending">0 PO belum terbit</div>
+      <div class="kpi-sub" id="kpiPoPending">0 menunggu approval</div>
     </div>
     <div class="kpi-card" onclick="switchTabById('tab-reject')">
-      <div class="kpi-lbl">Produk Reject</div>
+      <div class="kpi-lbl">Barang Reject</div>
       <div class="kpi-val" id="kpiReject" style="color:#dc2626;">0 Kasus</div>
-      <div class="kpi-sub" id="kpiRejectQty">0 belum lapor supplier</div>
-    </div>
-    <div class="kpi-card" onclick="switchTabById('tab-sarpras')">
-      <div class="kpi-lbl">Sarpras & Token</div>
-      <div class="kpi-val" id="kpiSarpras" style="color:#047857;">0 Log</div>
-      <div class="kpi-sub" id="kpiSarprasSub">0 rusak / 0 token</div>
+      <div class="kpi-sub" id="kpiRejectQty">0 unit reject</div>
     </div>
   </div>
 
@@ -266,12 +234,10 @@
     <button class="tab-btn active" data-tab="tab-kepatuhan" onclick="openTab('tab-kepatuhan', this)">1. Matriks Kepatuhan</button>
     <button class="tab-btn" data-tab="tab-masuk" onclick="openTab('tab-masuk', this)">2. Barang Masuk (DO)</button>
     <button class="tab-btn" data-tab="tab-sales" onclick="openTab('tab-sales', this)">3. Validasi Sales & Setoran</button>
-    <button class="tab-btn" data-tab="tab-po" onclick="openTab('tab-po', this)">4. Pengajuan PO</button>
-    <button class="tab-btn reject-btn" data-tab="tab-reject" onclick="openTab('tab-reject', this)">5. Laporan Produk Reject</button>
-    <button class="tab-btn sarpras-btn" data-tab="tab-sarpras" onclick="openTab('tab-sarpras', this)">6. Sarpras, Inv & Token PLN</button>
+    <button class="tab-btn" data-tab="tab-po" onclick="openTab('tab-po', this)">4. Approval PO</button>
+    <button class="tab-btn reject-btn" data-tab="tab-reject" onclick="openTab('tab-reject', this)">5. Laporan Barang Reject</button>
   </div>
 
-  <!-- TAB 1: MATRIKS KEPATUHAN -->
   <div id="tab-kepatuhan" class="panel active">
     <div class="panel-head">
       <h3 class="panel-title">Matriks Kepatuhan Pelaporan Harian Gerai KDKMP</h3>
@@ -304,14 +270,13 @@
     </div>
   </div>
 
-  <!-- TAB 2: BARANG MASUK (DO) -->
   <div id="tab-masuk" class="panel">
     <div class="panel-head">
-      <h3 class="panel-title">Log Penerimaan Barang Masuk (DO) & Status Input POS</h3>
+      <h3 class="panel-title">Log Penerimaan Barang Masuk (DO) & Validasi Input POS</h3>
       <div class="panel-actions">
-        <button type="button" id="btnBulkDo" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('DO', 'Sudah Input POS')">✓ Konfirmasi Input POS Terpilih (0)</button>
+        <button type="button" id="btnBulkDo" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('DO', 'Sudah Input POS')">✓ Validasi DO Terpilih (0)</button>
         <select id="fltStatusDo" onchange="renderMasukTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Status POS</option>
+          <option value="ALL">Semua Status DO</option>
           <option value="Belum Input POS">Belum Input POS</option>
           <option value="Sudah Input POS">Sudah Input POS</option>
         </select>
@@ -330,7 +295,7 @@
             <th>Jumlah</th>
             <th>Supplier</th>
             <th>Foto DO</th>
-            <th>Status POS</th>
+            <th>Status DO / POS ASR</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -339,16 +304,15 @@
     </div>
   </div>
 
-  <!-- TAB 3: VALIDASI SALES & SETORAN -->
   <div id="tab-sales" class="panel">
     <div class="panel-head">
       <h3 class="panel-title">Validasi Omset Sales & Bukti Setoran Transfer</h3>
       <div class="panel-actions">
-        <button type="button" id="btnBulkSetor" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('SETOR', 'Sudah Terverifikasi')">✓ Verifikasi Setor Terpilih (0)</button>
+        <button type="button" id="btnBulkSetor" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('SETOR', 'Terverifikasi ASR')">✓ Validasi Setor Terpilih (0)</button>
         <select id="fltStatusSetor" onchange="renderSalesTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Status Verifikasi</option>
-          <option value="Belum Terverifikasi">Belum Terverifikasi</option>
-          <option value="Sudah Terverifikasi">Sudah Terverifikasi</option>
+          <option value="ALL">Semua Status Setor</option>
+          <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+          <option value="Terverifikasi ASR">Terverifikasi ASR</option>
         </select>
         <button type="button" class="btn btn-success" onclick="exportTabToPng('sales')">Export Foto WA (PNG)</button>
         <button type="button" class="btn btn-dark" onclick="exportTabToPdf('sales')">Export Laporan PDF</button>
@@ -375,16 +339,17 @@
     </div>
   </div>
 
-  <!-- TAB 4: PENGAJUAN PO -->
   <div id="tab-po" class="panel">
     <div class="panel-head">
-      <h3 class="panel-title">Pengajuan Perencanaan PO & Penerbitan PO</h3>
+      <h3 class="panel-title">Pengajuan Perencanaan PO & Persetujuan ASR</h3>
       <div class="panel-actions">
-        <button type="button" id="btnBulkPoTerbit" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('PO', 'PO Terbit')">✓ Terbitkan PO Terpilih (0)</button>
+        <button type="button" id="btnBulkPoApprove" class="btn btn-success" style="display:none;" onclick="runBulkVerify('PO', 'Disetujui ASR')">✓ Setujui PO Terpilih (0)</button>
+        <button type="button" id="btnBulkPoDo" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('PO', 'DO Terbit')">🚚 Terbitkan DO Terpilih (0)</button>
         <select id="fltStatusPo" onchange="renderPoTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
           <option value="ALL">Semua Status PO</option>
-          <option value="PO Belum Terbit">PO Belum Terbit</option>
-          <option value="PO Terbit">PO Terbit</option>
+          <option value="Diajukan">Diajukan</option>
+          <option value="Disetujui ASR">Disetujui ASR</option>
+          <option value="DO Terbit">DO Terbit</option>
         </select>
         <button type="button" class="btn btn-success" onclick="exportTabToPng('po')">Export Foto WA (PNG)</button>
         <button type="button" class="btn btn-dark" onclick="exportTabToPdf('po')">Export Laporan PDF</button>
@@ -400,8 +365,8 @@
             <th>Nama Barang</th>
             <th>Jumlah PO</th>
             <th>Supplier</th>
-            <th>Status PO</th>
-            <th>Aksi</th>
+            <th>Status ASR</th>
+            <th>Aksi Approval</th>
           </tr>
         </thead>
         <tbody id="tbodyPo"></tbody>
@@ -409,16 +374,15 @@
     </div>
   </div>
 
-  <!-- TAB 5: LAPORAN PRODUK REJECT -->
   <div id="tab-reject" class="panel">
     <div class="panel-head">
-      <h3 class="panel-title" style="color:var(--danger);">Laporan Produk Reject & Tembusan ke Supplier</h3>
+      <h3 class="panel-title" style="color:var(--danger);">Laporan Produk Reject & Selisih Penerimaan Barang</h3>
       <div class="panel-actions">
-        <button type="button" id="btnBulkReject" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('REJECT', 'Sudah Lapor Supplier')">✓ Tandai Sudah Lapor Supplier (0)</button>
+        <button type="button" id="btnBulkReject" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('REJECT', 'Selesai Diganti')">✓ Selesaikan Retur Terpilih (0)</button>
         <select id="fltStatusReject" onchange="renderRejectTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Status Supplier</option>
-          <option value="Belum Lapor Supplier">Belum Lapor Supplier</option>
-          <option value="Sudah Lapor Supplier">Sudah Lapor Supplier</option>
+          <option value="ALL">Semua Status Reject</option>
+          <option value="PENDING">Menunggu Verifikasi / Retur</option>
+          <option value="Selesai Diganti">Selesai Diganti</option>
         </select>
         <button type="button" class="btn btn-success" onclick="exportTabToPng('reject')">Export Foto WA (PNG)</button>
         <button type="button" class="btn btn-danger" onclick="exportTabToPdf('reject')">Export PDF Reject</button>
@@ -439,123 +403,13 @@
             <th>Supplier</th>
             <th>Keterangan Kerusakan</th>
             <th>Foto Bukti</th>
-            <th>Status Supplier & Aksi</th>
+            <th>Status & Aksi</th>
           </tr>
         </thead>
         <tbody id="tbodyReject"></tbody>
       </table>
     </div>
   </div>
-
-  <!-- TAB 6: SARPRAS, INVENTARIS & DISTRIBUSI PDF TOKEN LISTRIK -->
-  <div id="tab-sarpras" class="panel">
-    <div class="panel-head">
-      <h3 class="panel-title" style="color:#047857;">Monitoring Sarpras Gerai, Inventaris & Distribusi PDF Token Listrik</h3>
-      <div class="panel-actions">
-        <button type="button" id="btnBulkSarpras" class="btn btn-primary" style="display:none;" onclick="runBulkVerify('SARPRAS', 'Terverifikasi ASR')">✓ Verifikasi Log Terpilih (0)</button>
-        <select id="fltJenisSarpras" onchange="renderSarprasTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Jenis (Sarpras & Inv)</option>
-          <option value="SARPRAS">Aset Sarpras</option>
-          <option value="INVENTARIS">Inventaris & Token</option>
-        </select>
-        <select id="fltKondisiSarpras" onchange="renderSarprasTab()" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12px;">
-          <option value="ALL">Semua Kondisi</option>
-          <option value="RUSAK">Ada Kerusakan / Mati</option>
-          <option value="BAIK">Baik / Aktif</option>
-        </select>
-        <button type="button" class="btn btn-success" onclick="exportTabToPng('sarpras')">Export Foto WA (PNG)</button>
-        <button type="button" class="btn btn-dark" onclick="exportTabToPdf('sarpras')">Export Laporan PDF</button>
-      </div>
-    </div>
-
-    <!-- KARTU KIRIM PDF TOKEN LISTRIK DARI PUSAT KE PORTAL GERAI -->
-    <div class="token-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <strong style="font-size:14px; color:#1e3a8a;">⚡ Kirim File PDF Token Listrik PLN ke Portal Gerai</strong>
-          <div style="font-size:11.5px; color:#475569; margin-top:2px;">File PDF otomatis muncul di Tab 5 Portal Gerai tujuan dan tercatat otomatis ke Berita Acara setelah gerai mengonfirmasi pengisian.</div>
-        </div>
-        <span class="badge b-info">Integrasi Otomatis ke Berita Acara Gerai</span>
-      </div>
-      <div class="token-grid">
-        <div class="f-group">
-          <label>Gerai KDKMP Tujuan *</label>
-          <select id="tknTargetGerai">
-            <option value="">-- Pilih Gerai Tujuan --</option>
-          </select>
-        </div>
-        <div class="f-group">
-          <label>Judul / Periode Token *</label>
-          <input type="text" id="tknJudul" placeholder="Contoh: Token Listrik PLN Des 2026" />
-        </div>
-        <div class="f-group">
-          <label>Nominal Rupiah</label>
-          <input type="number" id="tknNominal" placeholder="Contoh: 500000" min="0" />
-        </div>
-        <div class="f-group">
-          <label>20 Digit Kode Token / Ref (Opsional)</label>
-          <input type="text" id="tknKodeRef" placeholder="Contoh: 1234-5678-9012-3456-7890" />
-        </div>
-        <div class="f-group" style="grid-column: span 2;">
-          <label>Unggah File PDF Struk / Voucher Token *</label>
-          <input type="file" id="tknPdfFile" accept="application/pdf,.pdf" onchange="handleTokenPdfSelect(this)" />
-          <span id="tknPdfInfo" style="font-size:11px; color:#64748b; font-weight:600;">Format PDF (Maks. 5 MB)</span>
-        </div>
-        <div class="f-group">
-          <label>Catatan Pusat (Opsional)</label>
-          <input type="text" id="tknCatatan" placeholder="Contoh: Segera diisikan ke meteran utama" />
-        </div>
-        <div class="f-group" style="justify-content:flex-end;">
-          <button type="button" id="btnSendTokenPdf" class="btn btn-primary" style="padding:10px 14px; font-size:12.5px;" onclick="submitSendTokenPdf()">⚡ Kirim PDF Token ke Gerai</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SUB-SWITCHER TAB 6: RIWAYAT LOG SARPRAS VS STATUS DISTRIBUSI TOKEN -->
-    <div class="sub-pill-row">
-      <button type="button" class="sub-pill active" id="pillSubSarprasLogs" onclick="switchSarprasSubView('LOGS')">1. Log Aset Sarpras & Inventaris Gerai (<span id="cntSarprasLogs">0</span>)</button>
-      <button type="button" class="sub-pill" id="pillSubTokenList" onclick="switchSarprasSubView('TOKENS')">2. Riwayat Kirim PDF Token Listrik (<span id="cntTokenDist">0</span>)</button>
-    </div>
-
-    <div id="viewSarprasLogs" class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:34px; text-align:center;"><input type="checkbox" id="chkAllSARPRAS" onchange="toggleSelectAll('SARPRAS', this.checked)" title="Pilih Semua Sarpras" /></th>
-            <th>Tanggal</th>
-            <th>Kecamatan & Gerai</th>
-            <th>Jenis & Kategori</th>
-            <th>Nama Item</th>
-            <th>Jumlah</th>
-            <th>Kondisi / Rincian QC</th>
-            <th>Keterangan</th>
-            <th>Foto Bukti</th>
-            <th>Status & Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tbodySarpras"></tbody>
-      </table>
-    </div>
-
-    <div id="viewTokenList" class="table-wrap" style="display:none;">
-      <table>
-        <thead>
-          <tr>
-            <th>Tgl Kirim</th>
-            <th>Kecamatan & Gerai Tujuan</th>
-            <th>Judul Token</th>
-            <th>Nominal / kWh</th>
-            <th>Kode Ref</th>
-            <th>File PDF Token</th>
-            <th>Foto Meteran Gerai</th>
-            <th>Status Distribusi</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyTokens"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
 
 <div id="toast" class="toast"></div>
 
@@ -578,9 +432,7 @@
     penerimaan: [],
     omset: [],
     po_list: [],
-    rejects: [],
-    sarpras: [],
-    tokens: []
+    rejects: []
   };
 
   let viewCache = {
@@ -588,69 +440,55 @@
     masuk: [],
     sales: [],
     po: [],
-    rejects: [],
-    sarpras: [],
-    tokens: []
+    rejects: []
   };
 
-  let selectedTokenPdf = {
-    base64: "",
-    fileName: ""
-  };
-
+  // Registry aman untuk menyimpan data gambar / URL tanpa merusak atribut onclick HTML
   let proofRegistry = {};
   let proofSeq = 0;
 
-  function registerProof(rawSrc, title, forcePdf) {
-    const clean = normalizeMediaSource(rawSrc, forcePdf);
+  function registerProof(rawSrc, title) {
+    const clean = normalizeMediaSource(rawSrc);
     if (!clean) return "";
     const id = "pf_" + (++proofSeq);
     proofRegistry[id] = {
       src: clean.previewUrl,
       rawUrl: clean.externalUrl,
-      isPdf: clean.isPdf,
+      isImage: clean.isImage,
       title: title || "Lampiran Bukti"
     };
     return id;
   }
 
-  function normalizeMediaSource(val, forcePdf) {
+  function normalizeMediaSource(val) {
     const s = String(val || "").trim();
-    if (!s || s === "-" || s === "null" || s === "undefined" || s.indexOf("[File Tersimpan") === 0) return null;
+    if (!s || s === "-" || s === "null" || s === "undefined") return null;
 
-    if (/^data:application\/pdf/i.test(s)) {
-      return { previewUrl: s, externalUrl: s, isPdf: true };
-    }
-
+    // 1. Sudah berupa data:image base64
     if (/^data:image\//i.test(s)) {
-      return { previewUrl: s, externalUrl: "", isPdf: false };
+      return { previewUrl: s, externalUrl: "", isImage: true };
     }
 
+    // 2. String base64 mentah tanpa header data:image/...;base64,
     if (/^(\/9j\/|iVBORw0KGgo|R0lGOD|UklGR)/.test(s) && s.length > 100) {
       const mime = s.startsWith("iVBOR") ? "image/png" : (s.startsWith("UklGR") ? "image/webp" : "image/jpeg");
-      return { previewUrl: "data:" + mime + ";base64," + s, externalUrl: "", isPdf: false };
+      return { previewUrl: "data:" + mime + ";base64," + s, externalUrl: "", isImage: true };
     }
 
-    const driveMatch = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=|thumbnail\?id=)([a-zA-Z0-9_-]+)/);
+    // 3. Link Google Drive -> ubah ke URL thumbnail HD agar bisa langsung tampil di popup modal
+    const driveMatch = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/);
     if (driveMatch && driveMatch[1]) {
       const fileId = driveMatch[1];
-      if (forcePdf || s.indexOf("/file/d/") !== -1) {
-        return {
-          previewUrl: "https://drive.google.com/file/d/" + fileId + "/preview",
-          externalUrl: "https://drive.google.com/file/d/" + fileId + "/view",
-          isPdf: true
-        };
-      }
       return {
         previewUrl: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1200",
         externalUrl: s,
-        isPdf: false
+        isImage: true
       };
     }
 
+    // 4. URL HTTP/HTTPS umum
     if (/^https?:\/\//i.test(s)) {
-      const looksPdf = forcePdf || /\.pdf(\?|$)/i.test(s);
-      return { previewUrl: s, externalUrl: s, isPdf: looksPdf };
+      return { previewUrl: s, externalUrl: s, isImage: true };
     }
 
     return null;
@@ -659,10 +497,10 @@
   function openProofById(id) {
     const item = proofRegistry[id];
     if (!item) return showToast("Lampiran bukti tidak ditemukan.");
-    openProofModal(item.src, item.title, item.rawUrl, item.isPdf);
+    openProofModal(item.src, item.title, item.rawUrl);
   }
 
-  function openProofModal(src, title, externalUrl, isPdf) {
+  function openProofModal(src, title, externalUrl) {
     lastExportPngParts = [];
     lastExportPngIndex = 0;
     document.getElementById("photoModalPartSwitcher").style.display = "none";
@@ -671,25 +509,14 @@
     document.getElementById("photoModalFallbackMsg").style.display = "none";
 
     const imgEl = document.getElementById("photoModalImg");
-    const frameEl = document.getElementById("photoModalFrame");
-
-    if (isPdf) {
-      imgEl.style.display = "none";
-      imgEl.src = "";
-      frameEl.style.display = "block";
-      frameEl.src = src;
-    } else {
-      frameEl.style.display = "none";
-      frameEl.src = "";
-      imgEl.style.display = "block";
-      imgEl.src = src;
-    }
+    imgEl.style.display = "block";
+    imgEl.src = src;
 
     const extBtn = document.getElementById("photoModalExternalLink");
     if (externalUrl) {
       extBtn.href = externalUrl;
       extBtn.style.display = "inline-flex";
-    } else if (src && src.startsWith("data:")) {
+    } else if (src && src.startsWith("data:image")) {
       extBtn.href = src;
       extBtn.style.display = "inline-flex";
     } else {
@@ -730,35 +557,6 @@
 
   function getRejectPhoto(r) {
     return pickFirstField(r, ["Foto_Reject_Base64", "Link_Foto_Reject", "Foto_Reject", "Link_Foto", "Bukti_Reject"]);
-  }
-
-  function getSarprasPhoto(r) {
-    return pickFirstField(r, ["Link_Foto", "Foto_Base64", "Bukti_Foto"]);
-  }
-
-  // Normalisasi 2 opsi status standar lintas tab (kompatibel penuh dengan data lama di Sheet)
-  function getDoStatus(r) {
-    const raw = String(r.Status_Input_POS || r.Status_DO || "").trim();
-    if (/sudah input pos|terverifikasi|valid|selesai/i.test(raw)) return "Sudah Input POS";
-    return "Belum Input POS";
-  }
-
-  function getSetorStatus(r) {
-    const raw = String(r.Status_Setor || "").trim();
-    if (/sudah terverifikasi|terverifikasi|valid|selesai/i.test(raw)) return "Sudah Terverifikasi";
-    return "Belum Terverifikasi";
-  }
-
-  function getPoStatus(r) {
-    const raw = String(r.Status_PO || "").trim();
-    if (/po terbit|disetujui|do terbit|terbit|selesai/i.test(raw)) return "PO Terbit";
-    return "PO Belum Terbit";
-  }
-
-  function getRejectStatus(r) {
-    const raw = String(r.Status_Retur || "").trim();
-    if (/sudah lapor supplier|selesai|diganti|diteruskan/i.test(raw)) return "Sudah Lapor Supplier";
-    return "Belum Lapor Supplier";
   }
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -848,6 +646,7 @@
     badge.title = titleText || text;
   }
 
+  // Simpan snapshot ke localStorage (pertahankan foto jika muat, hanya pangkas jika melebihi kuota storage)
   function saveSnapshotCache(json) {
     try {
       localStorage.setItem("asr_full_snapshot", JSON.stringify(json));
@@ -858,7 +657,7 @@
           if (!Array.isArray(arr)) return;
           arr.forEach(function(item) {
             fields.forEach(function(f) {
-              if (item && typeof item[f] === "string" && item[f].length > 40000 && item[f].indexOf("data:") === 0) {
+              if (item && typeof item[f] === "string" && item[f].length > 40000 && item[f].indexOf("data:image") === 0) {
                 item[f] = "";
               }
             });
@@ -867,7 +666,6 @@
         trimArr(copy.penerimaan_logs || copy.penerimaan, ["Link_Foto_DO"]);
         trimArr(copy.omset_logs || copy.omset, ["Link_Struk_CloseShift", "Link_Bukti_Transfer"]);
         trimArr(copy.reject_logs, ["Foto_Reject_Base64"]);
-        trimArr(copy.sarpras_logs, ["Link_Foto"]);
         localStorage.setItem("asr_full_snapshot", JSON.stringify(copy));
       } catch (_) {}
     }
@@ -988,7 +786,10 @@
         );
 
         if (isQuota) {
-          showDiagBanner("Peringatan Kuota Apps Script: " + errMsg);
+          showDiagBanner(
+            "Peringatan Kuota Apps Script: " + errMsg +
+            " — Pastikan di doGet() Apps Script sudah memakai CacheService dan hindari refresh berulang."
+          );
           showToast("Kuota Apps Script terlampaui. Menampilkan data cache.");
         } else if (forceFresh) {
           showDiagBanner("Info Sinkronisasi: " + errMsg);
@@ -1010,8 +811,6 @@
     db.omset = Array.isArray(json.omset_logs) ? json.omset_logs : (Array.isArray(json.omset) ? json.omset : []);
     db.po_list = Array.isArray(json.po_list) ? json.po_list : [];
     db.rejects = Array.isArray(json.reject_logs) ? json.reject_logs : (Array.isArray(json.rejects) ? json.rejects : []);
-    db.sarpras = Array.isArray(json.sarpras_logs) ? json.sarpras_logs : (Array.isArray(json.sarpras_inventaris_logs) ? json.sarpras_inventaris_logs : []);
-    db.tokens = Array.isArray(json.token_distribusi) ? json.token_distribusi : [];
   }
 
   function loadFromLocalFallback(reason) {
@@ -1021,8 +820,6 @@
     db.omset = JSON.parse(localStorage.getItem("kdkmp_omset_logs") || "[]");
     db.po_list = JSON.parse(localStorage.getItem("kdkmp_po_list") || "[]");
     db.rejects = JSON.parse(localStorage.getItem("kdkmp_reject_logs") || "[]");
-    db.sarpras = JSON.parse(localStorage.getItem("kdkmp_sarpras_logs") || "[]");
-    db.tokens = JSON.parse(localStorage.getItem("kdkmp_token_distribusi") || "[]");
   }
 
   function populateLocationFilters() {
@@ -1036,18 +833,6 @@
       kecs.map(function(k) { return '<option value="' + k + '">' + k + '</option>'; }).join("");
     if (prevKec && kecs.indexOf(prevKec) !== -1) kecSel.value = prevKec;
     onKecamatanChange(true);
-
-    // Populate dropdown target gerai untuk kirim PDF token listrik
-    const tknGeraiSel = document.getElementById("tknTargetGerai");
-    if (tknGeraiSel) {
-      const prevTkn = tknGeraiSel.value;
-      tknGeraiSel.innerHTML = '<option value="">-- Pilih Gerai Tujuan --</option>' +
-        db.master_kdkmp.map(function(g) {
-          const val = g.Nama_KDKMP + "||" + (g.Kecamatan || "");
-          return '<option value="' + val + '">' + g.Nama_KDKMP + ' (Kec. ' + (g.Kecamatan || "-") + ')</option>';
-        }).join("");
-      if (prevTkn) tknGeraiSel.value = prevTkn;
-    }
   }
 
   function onKecamatanChange(skipRender) {
@@ -1083,14 +868,6 @@
     if (btn) openTab(tabId, btn);
   }
 
-  function switchSarprasSubView(mode) {
-    const isLogs = mode === "LOGS";
-    document.getElementById("viewSarprasLogs").style.display = isLogs ? "block" : "none";
-    document.getElementById("viewTokenList").style.display = isLogs ? "none" : "block";
-    document.getElementById("pillSubSarprasLogs").classList.toggle("active", isLogs);
-    document.getElementById("pillSubTokenList").classList.toggle("active", !isLogs);
-  }
-
   function getGlobalFilters() {
     return {
       tanggal: document.getElementById("fltTanggal").value,
@@ -1108,11 +885,7 @@
     if (f.kecamatan !== "ALL" && normStr(row.Kecamatan) !== normStr(f.kecamatan)) return false;
     if (f.gerai !== "ALL" && normGeraiKey(row.Nama_KDKMP, row.Kecamatan) !== f.gerai) return false;
     if (f.search) {
-      const hay = [
-        row.Nama_KDKMP, row.Kecamatan, row.Manager,
-        row.Nama_Barang, row.Nama_Item, row.Judul_Token,
-        row.Supplier, row.Kategori, row.Keterangan
-      ].join(" ").toLowerCase();
+      const hay = [row.Nama_KDKMP, row.Kecamatan, row.Manager, row.Nama_Barang, row.Supplier].join(" ").toLowerCase();
       if (hay.indexOf(f.search) === -1) return false;
     }
     return true;
@@ -1126,7 +899,6 @@
     renderSalesTab();
     renderPoTab();
     renderRejectTab();
-    renderSarprasTab();
     updateKpiCards();
   }
 
@@ -1182,7 +954,7 @@
     }).join("");
   }
 
-  let selectedIds = { DO: new Set(), SETOR: new Set(), PO: new Set(), REJECT: new Set(), SARPRAS: new Set() };
+  let selectedIds = { DO: new Set(), SETOR: new Set(), PO: new Set(), REJECT: new Set() };
 
   function toggleRowSelect(target, id, checked) {
     const cleanId = String(id || "").trim();
@@ -1208,35 +980,31 @@
     const btnDo = document.getElementById("btnBulkDo");
     if (btnDo) {
       btnDo.style.display = cDo > 0 ? "inline-flex" : "none";
-      btnDo.textContent = "✓ Konfirmasi Input POS Terpilih (" + cDo + ")";
+      btnDo.textContent = "✓ Validasi DO Terpilih (" + cDo + ")";
     }
 
     const cSetor = selectedIds.SETOR.size;
     const btnSetor = document.getElementById("btnBulkSetor");
     if (btnSetor) {
       btnSetor.style.display = cSetor > 0 ? "inline-flex" : "none";
-      btnSetor.textContent = "✓ Verifikasi Setor Terpilih (" + cSetor + ")";
+      btnSetor.textContent = "✓ Validasi Setor Terpilih (" + cSetor + ")";
     }
 
     const cPo = selectedIds.PO.size;
-    const btnPoTerbit = document.getElementById("btnBulkPoTerbit");
-    if (btnPoTerbit) {
-      btnPoTerbit.style.display = cPo > 0 ? "inline-flex" : "none";
-      btnPoTerbit.textContent = "✓ Terbitkan PO Terpilih (" + cPo + ")";
+    const btnPoApp = document.getElementById("btnBulkPoApprove");
+    const btnPoDo = document.getElementById("btnBulkPoDo");
+    if (btnPoApp && btnPoDo) {
+      btnPoApp.style.display = cPo > 0 ? "inline-flex" : "none";
+      btnPoDo.style.display = cPo > 0 ? "inline-flex" : "none";
+      btnPoApp.textContent = "✓ Setujui PO Terpilih (" + cPo + ")";
+      btnPoDo.textContent = "🚚 Terbitkan DO Terpilih (" + cPo + ")";
     }
 
     const cRej = selectedIds.REJECT.size;
     const btnRej = document.getElementById("btnBulkReject");
     if (btnRej) {
       btnRej.style.display = cRej > 0 ? "inline-flex" : "none";
-      btnRej.textContent = "✓ Tandai Sudah Lapor Supplier (" + cRej + ")";
-    }
-
-    const cSrp = selectedIds.SARPRAS.size;
-    const btnSrp = document.getElementById("btnBulkSarpras");
-    if (btnSrp) {
-      btnSrp.style.display = cSrp > 0 ? "inline-flex" : "none";
-      btnSrp.textContent = "✓ Verifikasi Log Terpilih (" + cSrp + ")";
+      btnRej.textContent = "✓ Selesaikan Retur Terpilih (" + cRej + ")";
     }
   }
 
@@ -1244,6 +1012,7 @@
     const ids = singleId ? [String(singleId).trim()] : Array.from(selectedIds[target] || []);
     if (!ids.length) return showToast("Pilih minimal 1 data terlebih dahulu.");
 
+    // Optimistic UI update: langsung perbarui tampilan lokal seketika
     const idSet = new Set(ids);
     if (target === "DO") {
       db.penerimaan.forEach(function(r) {
@@ -1265,11 +1034,6 @@
         if (idSet.has(String(r.ID_Reject).trim())) r.Status_Retur = newStatus;
       });
       try { localStorage.setItem("kdkmp_reject_logs", JSON.stringify(db.rejects)); } catch (_) {}
-    } else if (target === "SARPRAS") {
-      db.sarpras.forEach(function(r) {
-        if (idSet.has(String(r.ID_Log).trim())) r.Status_Verifikasi = newStatus;
-      });
-      try { localStorage.setItem("kdkmp_sarpras_logs", JSON.stringify(db.sarpras)); } catch (_) {}
     }
 
     if (!singleId) {
@@ -1281,7 +1045,7 @@
     }
 
     renderAllTabs();
-    showToast("Menyimpan pembaruan (" + ids.length + " data) ke server ASR...");
+    showToast("Menyimpan verifikasi (" + ids.length + " data) ke server ASR...");
 
     if (SCRIPT_URL) {
       try {
@@ -1300,7 +1064,7 @@
         });
         const raw = await res.text();
         const json = parseAppsScriptResponse(raw);
-        showToast("✓ Tersimpan: " + (json.updated || ids.length) + " data → " + newStatus);
+        showToast("✓ Tersimpan di Google Sheets: " + (json.updated || ids.length) + " data → " + newStatus);
       } catch (err) {
         console.warn("Gagal bulk verify:", err);
         showToast("Gagal simpan ke server: " + (err.message || err));
@@ -1308,7 +1072,14 @@
     }
   }
 
-  // TAB 2: BARANG MASUK (DO) -> Status POS: Belum Input POS / Sudah Input POS
+  function getDoStatus(r) {
+    return String(r.Status_DO || r.Status_Input_POS || "Belum Input POS").trim();
+  }
+
+  function getSetorStatus(r) {
+    return String(r.Status_Setor || "Menunggu Verifikasi").trim();
+  }
+
   function renderMasukTab() {
     const f = getGlobalFilters();
     const stFilter = document.getElementById("fltStatusDo").value;
@@ -1325,26 +1096,25 @@
     }
     tbody.innerHTML = rows.map(function(r) {
       const st = getDoStatus(r);
-      const isDone = st === "Sudah Input POS";
+      const isDone = st === "Sudah Input POS" || st === "Terverifikasi ASR";
       const idLog = String(r.ID_Log || "").trim();
       const checked = selectedIds.DO.has(idLog) ? "checked" : "";
       const doProofId = registerProof(getDoPhoto(r), "Surat Jalan DO • " + r.Nama_KDKMP + " (" + r.Nama_Barang + ")");
       return '<tr>' +
-        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="DO" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect('DO', '' + idLog + '', this.checked)" /></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="DO" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect(\'DO\', \'' + idLog + '\', this.checked)" /></td>' +
         '<td>' + normDate(r.Tanggal_Terima) + '</td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + r.Nama_Barang + '</strong></td>' +
         '<td><strong>+' + Number(r.Jumlah || 0).toLocaleString("id-ID") + ' ' + r.Satuan + '</strong></td>' +
         '<td>' + (r.Supplier || "-") + '</td>' +
-        '<td>' + (doProofId ? '<button type="button" class="proof-link" onclick="openProofById('' + doProofId + '')">Lihat Foto DO</button>' : '<span style="font-size:11px; color:#94a3b8;">Tanpa Foto</span>') + '</td>' +
+        '<td>' + (doProofId ? '<button type="button" class="proof-link" onclick="openProofById(\'' + doProofId + '\')">Lihat Foto DO</button>' : '<span style="font-size:11px; color:#94a3b8;">Tanpa Foto</span>') + '</td>' +
         '<td><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '">' + st + '</span></td>' +
-        '<td>' + (isDone ? '<span style="font-size:11.5px; color:#059669; font-weight:800;">✓ Sudah Input POS</span>' : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify('DO', 'Sudah Input POS', '' + idLog + '')">Konfirmasi Input POS</button>') + '</td>' +
+        '<td>' + (isDone ? "✓ Valid" : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'DO\', \'Sudah Input POS\', \'' + idLog + '\')">Validasi DO</button>') + '</td>' +
       '</tr>';
     }).join("");
     updateBulkActionButtons();
   }
 
-  // TAB 3: SALES & SETORAN -> Status Verifikasi: Belum Terverifikasi / Sudah Terverifikasi
   function renderSalesTab() {
     const f = getGlobalFilters();
     const stFilter = document.getElementById("fltStatusSetor").value;
@@ -1364,20 +1134,20 @@
       const tf = Number(r.Nominal_Transfer) || 0;
       const selisih = om - tf;
       const st = getSetorStatus(r);
-      const isDone = st === "Sudah Terverifikasi";
+      const isDone = st === "Terverifikasi ASR";
       const idLog = String(r.ID_Log || "").trim();
       const checked = selectedIds.SETOR.has(idLog) ? "checked" : "";
       const strukId = registerProof(getStrukPhoto(r), "Struk Close Shift • " + r.Nama_KDKMP + " (" + normDate(r.Tanggal) + ")");
       const tfId = registerProof(getTransferPhoto(r), "Bukti Setor / Transfer • " + r.Nama_KDKMP + " (" + formatRp(tf) + ")");
 
       let proofHtml = '<div style="display:flex; flex-wrap:wrap; gap:5px;">';
-      if (strukId) proofHtml += '<button type="button" class="proof-link" onclick="openProofById('' + strukId + '')">Struk</button>';
-      if (tfId) proofHtml += '<button type="button" class="proof-link tf" onclick="openProofById('' + tfId + '')">Bukti Setor</button>';
+      if (strukId) proofHtml += '<button type="button" class="proof-link" onclick="openProofById(\'' + strukId + '\')">Struk</button>';
+      if (tfId) proofHtml += '<button type="button" class="proof-link tf" onclick="openProofById(\'' + tfId + '\')">Bukti Setor</button>';
       if (!strukId && !tfId) proofHtml += '<span style="font-size:11px; color:#94a3b8;">Tanpa Lampiran</span>';
       proofHtml += '</div>';
 
       return '<tr class="' + (selisih > 0 ? "row-alert" : "") + '">' +
-        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="SETOR" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect('SETOR', '' + idLog + '', this.checked)" /></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="SETOR" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect(\'SETOR\', \'' + idLog + '\', this.checked)" /></td>' +
         '<td><strong>' + normDate(r.Tanggal) + '</strong><br><span style="font-size:11px; color:#64748b;">' + (r.Mode_Setoran || r.Shift || "-") + '</span></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + formatRp(om) + '</strong></td>' +
@@ -1386,13 +1156,12 @@
         '<td style="font-size:11.5px;">' + (r.Metode_Rekening || "-") + '</td>' +
         '<td>' + proofHtml + '</td>' +
         '<td style="font-size:11.5px; max-width:210px;"><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '" style="margin-bottom:4px;">' + st + '</span><br>' + (r.Catatan || "-") + '</td>' +
-        '<td>' + (isDone ? '<span style="font-size:11.5px; color:#059669; font-weight:800;">✓ Terverifikasi</span>' : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify('SETOR', 'Sudah Terverifikasi', '' + idLog + '')">Verifikasi</button>') + '</td>' +
+        '<td>' + (isDone ? "✓ Valid" : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'SETOR\', \'Terverifikasi ASR\', \'' + idLog + '\')">Validasi Setor</button>') + '</td>' +
       '</tr>';
     }).join("");
     updateBulkActionButtons();
   }
 
-  // TAB 4: PENGAJUAN PO -> Header: Status PO | Opsi: PO Belum Terbit / PO Terbit
   function renderPoTab() {
     const f = getGlobalFilters();
     const stFilter = document.getElementById("fltStatusPo").value;
@@ -1406,7 +1175,7 @@
         const hay = [r.Nama_KDKMP, r.Kecamatan, r.Nama_Barang, r.Supplier].join(" ").toLowerCase();
         if (hay.indexOf(f.search) === -1) return false;
       }
-      if (stFilter !== "ALL" && getPoStatus(r) !== stFilter) return false;
+      if (stFilter !== "ALL" && (r.Status_PO || "Diajukan") !== stFilter) return false;
       return true;
     });
     viewCache.po = rows;
@@ -1416,34 +1185,36 @@
       return;
     }
     tbody.innerHTML = rows.map(function(r) {
-      const st = getPoStatus(r);
-      const isDone = st === "PO Terbit";
+      const st = r.Status_PO || "Diajukan";
+      const cls = st === "Disetujui ASR" ? "b-ok" : (st === "DO Terbit" ? "b-info" : "b-warn");
       const idPo = String(r.ID_PO || "").trim();
       const checked = selectedIds.PO.has(idPo) ? "checked" : "";
       return '<tr>' +
-        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="PO" data-id="' + idPo + '" ' + checked + ' onchange="toggleRowSelect('PO', '' + idPo + '', this.checked)" /></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="PO" data-id="' + idPo + '" ' + checked + ' onchange="toggleRowSelect(\'PO\', \'' + idPo + '\', this.checked)" /></td>' +
         '<td><strong>' + normDate(r.Tanggal_Kebutuhan) + '</strong></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td><strong>' + r.Nama_Barang + '</strong></td>' +
         '<td><strong style="color:#1d4ed8;">' + Number(r.Jumlah_PO || 0).toLocaleString("id-ID") + ' ' + r.Satuan + '</strong></td>' +
         '<td>' + (r.Supplier || "-") + '</td>' +
-        '<td><span class="badge ' + (isDone ? "b-ok" : "b-warn") + '">' + st + '</span></td>' +
-        '<td>' + (isDone
-          ? '<span style="font-size:11.5px; color:#059669; font-weight:800;">✓ PO Terbit</span>'
-          : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify('PO', 'PO Terbit', '' + idPo + '')">Terbitkan PO</button>') +
-        '</td>' +
+        '<td><span class="badge ' + cls + '">' + st + '</span></td>' +
+        '<td><div style="display:flex; gap:4px;">' +
+          (st === "Diajukan" ? '<button type="button" class="btn btn-success btn-sm" onclick="runBulkVerify(\'PO\', \'Disetujui ASR\', \'' + idPo + '\')">Setujui</button>' : "") +
+          (st === "Disetujui ASR" ? '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'PO\', \'DO Terbit\', \'' + idPo + '\')">Terbitkan DO</button>' : "") +
+          (st === "DO Terbit" ? '<span style="font-size:11px; color:#059669; font-weight:800;">✓ Selesai</span>' : "") +
+        '</div></td>' +
       '</tr>';
     }).join("");
     updateBulkActionButtons();
   }
 
-  // TAB 5: PRODUK REJECT -> Header: Status Supplier | Opsi: Belum Lapor Supplier / Sudah Lapor Supplier
   function renderRejectTab() {
     const f = getGlobalFilters();
     const stFilter = document.getElementById("fltStatusReject").value;
     const rows = (db.rejects || []).filter(function(r) {
       if (!matchGlobalRow(r, "Tanggal_Kejadian", f)) return false;
-      if (stFilter !== "ALL" && getRejectStatus(r) !== stFilter) return false;
+      const st = r.Status_Retur || "Menunggu Verifikasi ASR";
+      if (stFilter === "Selesai Diganti" && st !== "Selesai Diganti") return false;
+      if (stFilter === "PENDING" && st === "Selesai Diganti") return false;
       return true;
     });
     viewCache.rejects = rows;
@@ -1457,17 +1228,17 @@
       const proofObj = rejProofId ? proofRegistry[rejProofId] : null;
       let imgCell = '<span style="font-size:11px; color:#94a3b8;">Tanpa Foto</span>';
       if (proofObj) {
-        imgCell = '<img src="' + proofObj.src + '" class="reject-thumb" alt="Foto Reject" onerror="this.style.display='none'" onclick="openProofById('' + rejProofId + '')" />' +
-                  '<button type="button" class="proof-link rej" onclick="openProofById('' + rejProofId + '')">Lihat Foto</button>';
+        imgCell = '<img src="' + proofObj.src + '" class="reject-thumb" alt="Foto Reject" onerror="this.style.display=\'none\'" onclick="openProofById(\'' + rejProofId + '\')" />' +
+                  '<button type="button" class="proof-link rej" onclick="openProofById(\'' + rejProofId + '\')">Lihat Foto</button>';
       }
 
-      const st = getRejectStatus(r);
-      const isDone = st === "Sudah Lapor Supplier";
+      const st = r.Status_Retur || "Menunggu Verifikasi ASR";
+      const isDone = st === "Selesai Diganti";
       const idRej = String(r.ID_Reject || "").trim();
       const checked = selectedIds.REJECT.has(idRej) ? "checked" : "";
       const qKirim = Number(r.Qty_Kirim || r.Qty_PO || 0);
       return '<tr class="' + (isDone ? "" : "row-alert") + '">' +
-        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="REJECT" data-id="' + idRej + '" ' + checked + ' onchange="toggleRowSelect('REJECT', '' + idRej + '', this.checked)" /></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="REJECT" data-id="' + idRej + '" ' + checked + ' onchange="toggleRowSelect(\'REJECT\', \'' + idRej + '\', this.checked)" /></td>' +
         '<td><strong>' + normDate(r.Tanggal_Kejadian) + '</strong></td>' +
         '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + r.Kecamatan + '</span></td>' +
         '<td>' + (r.Manager || "-") + '</td>' +
@@ -1479,196 +1250,11 @@
         '<td style="min-width:150px; max-width:220px; font-size:12px;">' + (r.Keterangan || "-") + '</td>' +
         '<td>' + imgCell + '</td>' +
         '<td>' + (isDone
-          ? '<span class="badge b-ok">✓ Sudah Lapor Supplier</span>'
-          : '<span class="badge b-no" style="margin-bottom:5px;">' + st + '</span><br><button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify('REJECT', 'Sudah Lapor Supplier', '' + idRej + '')">Lapor ke Supplier</button>') +
+          ? '<span class="badge b-ok">✓ Selesai Diganti</span>'
+          : '<span class="badge b-no" style="margin-bottom:5px;">' + st + '</span><br><button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify(\'REJECT\', \'Selesai Diganti\', \'' + idRej + '\')">Tandai Selesai Retur</button>') +
         '</td>' +
       '</tr>';
     }).join("");
-    updateBulkActionButtons();
-  }
-
-  // TAB 6: SARPRAS, INVENTARIS & DISTRIBUSI PDF TOKEN LISTRIK
-  function handleTokenPdfSelect(input) {
-    const file = input.files && input.files[0];
-    const infoEl = document.getElementById("tknPdfInfo");
-    if (!file) {
-      selectedTokenPdf = { base64: "", fileName: "" };
-      infoEl.textContent = "Format PDF (Maks. 5 MB)";
-      return;
-    }
-    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
-      showToast("File harus berformat PDF!");
-      input.value = "";
-      selectedTokenPdf = { base64: "", fileName: "" };
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("Ukuran PDF maksimal 5 MB!");
-      input.value = "";
-      selectedTokenPdf = { base64: "", fileName: "" };
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      selectedTokenPdf = {
-        base64: e.target.result,
-        fileName: file.name
-      };
-      infoEl.innerHTML = '<span style="color:#059669;">✓ Siap dikirim: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)</span>';
-    };
-    reader.readAsDataURL(file);
-  }
-
-  async function submitSendTokenPdf() {
-    const targetVal = document.getElementById("tknTargetGerai").value;
-    const judul = document.getElementById("tknJudul").value.trim() || "Token Listrik PLN";
-    const nominal = Number(document.getElementById("tknNominal").value || 0);
-    const kodeRef = document.getElementById("tknKodeRef").value.trim() || "-";
-    const catatan = document.getElementById("tknCatatan").value.trim() || "-";
-
-    if (!targetVal) return showToast("Pilih Gerai KDKMP tujuan terlebih dahulu!");
-    if (!selectedTokenPdf.base64) return showToast("Unggah file PDF Token Listrik terlebih dahulu!");
-
-    const parts = targetVal.split("||");
-    const namaKdkmp = parts[0] || "";
-    const kecamatan = parts[1] || "";
-
-    const btn = document.getElementById("btnSendTokenPdf");
-    btn.disabled = true;
-    btn.textContent = "Mengunggah PDF...";
-
-    try {
-      const pin = sessionStorage.getItem("asr_admin_pin") || ADMIN_PIN;
-      const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "KIRIM_TOKEN_PDF",
-          admin_pin: pin,
-          trx_id: "TKN_" + Date.now(),
-          tanggal: todayStr,
-          kecamatan: kecamatan,
-          nama_kdkmp: namaKdkmp,
-          judul_token: judul,
-          nominal_rupiah: nominal,
-          kode_token_ref: kodeRef,
-          pdf_base64: selectedTokenPdf.base64,
-          nama_file_pdf: selectedTokenPdf.fileName,
-          catatan: catatan
-        })
-      });
-      const raw = await res.text();
-      const json = parseAppsScriptResponse(raw);
-
-      showToast("✓ " + (json.message || "PDF Token berhasil dikirim ke " + namaKdkmp));
-      document.getElementById("tknJudul").value = "";
-      document.getElementById("tknNominal").value = "";
-      document.getElementById("tknKodeRef").value = "";
-      document.getElementById("tknCatatan").value = "";
-      document.getElementById("tknPdfFile").value = "";
-      document.getElementById("tknPdfInfo").textContent = "Format PDF (Maks. 5 MB)";
-      selectedTokenPdf = { base64: "", fileName: "" };
-
-      lastSyncTime = 0;
-      await loadAllData(true);
-      switchSarprasSubView("TOKENS");
-    } catch (err) {
-      showToast("Gagal mengirim PDF Token: " + (err.message || err));
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "⚡ Kirim PDF Token ke Gerai";
-    }
-  }
-
-  function renderSarprasTab() {
-    const f = getGlobalFilters();
-    const jenisFlt = document.getElementById("fltJenisSarpras").value;
-    const kondisiFlt = document.getElementById("fltKondisiSarpras").value;
-
-    const rows = (db.sarpras || []).filter(function(r) {
-      if (!matchGlobalRow(r, "Tanggal", f)) return false;
-      const jns = String(r.Jenis || "SARPRAS").toUpperCase().trim();
-      if (jenisFlt !== "ALL" && jns !== jenisFlt) return false;
-      const kond = String(r.Kondisi || "Baik").toLowerCase();
-      const isRusak = /rusak|mati|perlu penggantian/i.test(kond);
-      if (kondisiFlt === "RUSAK" && !isRusak) return false;
-      if (kondisiFlt === "BAIK" && isRusak) return false;
-      return true;
-    });
-    viewCache.sarpras = rows;
-
-    const cntLogsEl = document.getElementById("cntSarprasLogs");
-    if (cntLogsEl) cntLogsEl.textContent = rows.length;
-
-    const tbody = document.getElementById("tbodySarpras");
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Belum ada data sarpras / inventaris pada filter ini.</td></tr>';
-    } else {
-      tbody.innerHTML = rows.map(function(r) {
-        const idLog = String(r.ID_Log || "").trim();
-        const checked = selectedIds.SARPRAS.has(idLog) ? "checked" : "";
-        const jns = String(r.Jenis || "SARPRAS").toUpperCase();
-        const kond = String(r.Kondisi || "Baik").trim();
-        const isRusak = /rusak|mati|perlu penggantian/i.test(kond);
-        const stVer = String(r.Status_Verifikasi || "Tercatat").trim();
-        const isVerified = /terverifikasi/i.test(stVer);
-        const proofId = registerProof(getSarprasPhoto(r), jns + " • " + r.Nama_KDKMP + " (" + r.Nama_Item + ")");
-
-        return '<tr class="' + (isRusak ? "row-alert" : "") + '">' +
-          '<td style="text-align:center;"><input type="checkbox" class="row-chk" data-target="SARPRAS" data-id="' + idLog + '" ' + checked + ' onchange="toggleRowSelect('SARPRAS', '' + idLog + '', this.checked)" /></td>' +
-          '<td><strong>' + normDate(r.Tanggal) + '</strong></td>' +
-          '<td><strong>' + r.Nama_KDKMP + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + (r.Kecamatan || "-") + '</span></td>' +
-          '<td><span class="badge ' + (jns === "SARPRAS" ? "b-info" : "b-ok") + '">' + jns + '</span><br><span style="font-size:11px; color:#64748b;">' + (r.Kategori || "-") + '</span></td>' +
-          '<td><strong>' + (r.Nama_Item || "-") + '</strong></td>' +
-          '<td><strong>' + Number(r.Jumlah || 0).toLocaleString("id-ID") + ' ' + (r.Satuan || "Unit") + '</strong></td>' +
-          '<td><span class="badge ' + (isRusak ? "b-no" : "b-ok") + '">' + kond + '</span></td>' +
-          '<td style="max-width:210px; font-size:11.5px;">' + (r.Keterangan || "-") + '</td>' +
-          '<td>' + (proofId ? '<button type="button" class="proof-link" onclick="openProofById('' + proofId + '')">Lihat Foto</button>' : '<span style="font-size:11px; color:#94a3b8;">Tanpa Foto</span>') + '</td>' +
-          '<td>' + (isVerified
-            ? '<span class="badge b-ok">✓ Terverifikasi ASR</span>'
-            : '<button type="button" class="btn btn-primary btn-sm" onclick="runBulkVerify('SARPRAS', 'Terverifikasi ASR', '' + idLog + '')">Verifikasi</button>') +
-          '</td>' +
-        '</tr>';
-      }).join("");
-    }
-
-    // Render sub-view riwayat distribusi PDF token listrik
-    const tknRows = (db.tokens || []).filter(function(t) {
-      return matchGlobalRow(t, "Tanggal_Kirim", f);
-    });
-    viewCache.tokens = tknRows;
-    const cntTknEl = document.getElementById("cntTokenDist");
-    if (cntTknEl) cntTknEl.textContent = tknRows.length;
-
-    const tbodyTkn = document.getElementById("tbodyTokens");
-    if (tbodyTkn) {
-      if (!tknRows.length) {
-        tbodyTkn.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#64748b;">Belum ada riwayat pengiriman PDF Token Listrik.</td></tr>';
-      } else {
-        tbodyTkn.innerHTML = tknRows.map(function(t) {
-          const isFilled = String(t.Status_Token || "").toLowerCase().indexOf("sudah diisi") !== -1;
-          const pdfProofId = registerProof(t.Link_PDF_Token, "PDF Token PLN • " + t.Nama_KDKMP + " (" + t.Judul_Token + ")", true);
-          const meterProofId = registerProof(t.Link_Foto_Meteran, "Bukti Meteran PLN • " + t.Nama_KDKMP);
-
-          return '<tr>' +
-            '<td><strong>' + normDate(t.Tanggal_Kirim) + '</strong></td>' +
-            '<td><strong>' + (t.Nama_KDKMP || "-") + '</strong><br><span style="font-size:11px; color:#64748b;">Kec. ' + (t.Kecamatan || "-") + '</span></td>' +
-            '<td><strong>' + (t.Judul_Token || "-") + '</strong><br><span style="font-size:11px; color:#64748b;">' + (t.Catatan_Pusat || "-") + '</span></td>' +
-            '<td><strong>' + formatRp(t.Nominal_Rupiah) + '</strong>' + (Number(t.Jumlah_kWh || 0) > 0 ? ('<br><span style="font-size:11px; color:#059669;">' + t.Jumlah_kWh + ' kWh</span>') : "") + '</td>' +
-            '<td style="font-family:monospace; font-size:11.5px;">' + (t.Kode_Token_Ref || "-") + '</td>' +
-            '<td>' + (pdfProofId ? '<button type="button" class="proof-link pdf" onclick="openProofById('' + pdfProofId + '')">📄 Lihat PDF</button>' : '<span style="font-size:11px; color:#94a3b8;">-</span>') + '</td>' +
-            '<td>' + (meterProofId ? '<button type="button" class="proof-link tf" onclick="openProofById('' + meterProofId + '')">📷 Foto Meteran</button>' : '<span style="font-size:11px; color:#94a3b8;">Belum Diisi</span>') + '</td>' +
-            '<td><span class="badge ' + (isFilled ? "b-ok" : "b-warn") + '">' + (t.Status_Token || "Terkirim ke Gerai") + '</span>' +
-              (isFilled && t.Waktu_Konfirmasi_Gerai ? ('<br><span style="font-size:10.5px; color:#64748b;">' + t.Waktu_Konfirmasi_Gerai + '</span>') : "") +
-            '</td>' +
-          '</tr>';
-        }).join("");
-      }
-    }
-
     updateBulkActionButtons();
   }
 
@@ -1689,25 +1275,19 @@
     document.getElementById("kpiTransferSub").textContent = "Transfer: " + formatRp(totTf);
 
     const poList = viewCache.po;
-    const poPending = poList.filter(function(p) { return getPoStatus(p) === "PO Belum Terbit"; }).length;
+    const poPending = poList.filter(function(p) { return (p.Status_PO || "Diajukan") === "Diajukan"; }).length;
     document.getElementById("kpiPo").textContent = poList.length + " PO";
-    document.getElementById("kpiPoPending").textContent = poPending + " PO belum terbit";
+    document.getElementById("kpiPoPending").textContent = poPending + " menunggu approval";
 
     const rejList = viewCache.rejects || [];
-    const rejPending = rejList.filter(function(r) { return getRejectStatus(r) === "Belum Lapor Supplier"; }).length;
+    const rejQty = rejList.reduce(function(s, r) { return s + (Number(r.Qty_Reject) || 0); }, 0);
     document.getElementById("kpiReject").textContent = rejList.length + " Kasus";
-    document.getElementById("kpiRejectQty").textContent = rejPending + " belum lapor supplier";
-
-    const srpList = viewCache.sarpras || [];
-    const srpRusak = srpList.filter(function(r) { return /rusak|mati|perlu penggantian/i.test(String(r.Kondisi || "")); }).length;
-    const tknPending = (viewCache.tokens || []).filter(function(t) { return String(t.Status_Token || "").toLowerCase().indexOf("sudah diisi") === -1; }).length;
-    document.getElementById("kpiSarpras").textContent = srpList.length + " Log";
-    document.getElementById("kpiSarprasSub").textContent = srpRusak + " rusak • " + tknPending + " token aktif";
+    document.getElementById("kpiRejectQty").textContent = rejQty.toLocaleString("id-ID") + " unit reject";
   }
 
   function isBase64Image(val) {
     const clean = normalizeMediaSource(val);
-    return !!(clean && !clean.isPdf && clean.previewUrl && clean.previewUrl.startsWith("data:image"));
+    return !!(clean && clean.previewUrl && clean.previewUrl.startsWith("data:image"));
   }
 
   function buildExportDataset(tabKey) {
@@ -1737,7 +1317,7 @@
 
     if (tabKey === "masuk") {
       const rows = viewCache.masuk;
-      const pending = rows.filter(function(r) { return getDoStatus(r) === "Belum Input POS"; }).length;
+      const pending = rows.filter(function(r) { return (r.Status_Input_POS || "Belum Input POS") === "Belum Input POS"; }).length;
       const photos = [];
       rows.forEach(function(r, i) {
         const rawDo = getDoPhoto(r);
@@ -1755,7 +1335,7 @@
         ],
         headers: ["No", "Tanggal", "Kecamatan", "Gerai KDKMP", "Nama Barang", "Jumlah", "Supplier", "Status POS"],
         rows: rows.map(function(r, i) {
-          return [i + 1, normDate(r.Tanggal_Terima), r.Kecamatan, r.Nama_KDKMP, r.Nama_Barang, "+" + Number(r.Jumlah || 0).toLocaleString("id-ID") + " " + r.Satuan, r.Supplier || "-", getDoStatus(r)];
+          return [i + 1, normDate(r.Tanggal_Terima), r.Kecamatan, r.Nama_KDKMP, r.Nama_Barang, "+" + Number(r.Jumlah || 0).toLocaleString("id-ID") + " " + r.Satuan, r.Supplier || "-", r.Status_Input_POS || "Belum Input POS"];
         }),
         pdfPhotos: photos,
         waCaption: "*LAPORAN BARANG MASUK (DO) KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " item (" + pending + " belum input POS)"
@@ -1781,11 +1361,11 @@
           { label: "Total Omset", val: formatRp(totOmset) },
           { label: "Total Transfer", val: formatRp(totTf) }
         ],
-        headers: ["No", "Tanggal", "Gerai KDKMP", "Shift", "Omset Struk", "Transfer", "Selisih", "Status Verifikasi"],
+        headers: ["No", "Tanggal", "Gerai KDKMP", "Shift", "Omset Struk", "Transfer", "Selisih", "Rekening"],
         rows: rows.map(function(r, i) {
           const om = Number(r.Nominal_Omset) || 0;
           const tf = Number(r.Nominal_Transfer) || 0;
-          return [i + 1, normDate(r.Tanggal), r.Nama_KDKMP, r.Shift || "-", formatRp(om), formatRp(tf), om - tf === 0 ? "Lunas" : formatRp(om - tf), getSetorStatus(r)];
+          return [i + 1, normDate(r.Tanggal), r.Nama_KDKMP, r.Shift || "-", formatRp(om), formatRp(tf), om - tf === 0 ? "Lunas" : formatRp(om - tf), r.Metode_Rekening || "-"];
         }),
         pdfPhotos: photos,
         waCaption: "*VALIDASI OMSET & SETORAN KDKMP CIANJUR*\n" + periodeLabel + "\nOmset: " + formatRp(totOmset) + " | Transfer: " + formatRp(totTf)
@@ -1794,47 +1374,26 @@
 
     if (tabKey === "po") {
       const rows = viewCache.po;
-      const pending = rows.filter(function(p) { return getPoStatus(p) === "PO Belum Terbit"; }).length;
+      const pending = rows.filter(function(p) { return (p.Status_PO || "Diajukan") === "Diajukan"; }).length;
       return {
-        title: "LAPORAN PENGAJUAN & PENERBITAN PO KDKMP",
+        title: "LAPORAN PERENCANAAN & APPROVAL PO KDKMP",
         subtitle: periodeLabel + " • " + kecLabel,
         summaryBoxes: [
           { label: "Total PO", val: rows.length + " Item" },
-          { label: "PO Belum Terbit", val: pending + " Item" },
-          { label: "PO Terbit", val: (rows.length - pending) + " Item" }
+          { label: "Menunggu Approval", val: pending + " Item" },
+          { label: "Diproses / Terbit", val: (rows.length - pending) + " Item" }
         ],
-        headers: ["No", "Target Kirim", "Kecamatan", "Gerai KDKMP", "Nama Barang", "Jumlah PO", "Supplier", "Status PO"],
+        headers: ["No", "Target Kirim", "Kecamatan", "Gerai KDKMP", "Nama Barang", "Jumlah PO", "Supplier", "Status ASR"],
         rows: rows.map(function(r, i) {
-          return [i + 1, normDate(r.Tanggal_Kebutuhan), r.Kecamatan, r.Nama_KDKMP, r.Nama_Barang, Number(r.Jumlah_PO || 0).toLocaleString("id-ID") + " " + r.Satuan, r.Supplier || "-", getPoStatus(r)];
+          return [i + 1, normDate(r.Tanggal_Kebutuhan), r.Kecamatan, r.Nama_KDKMP, r.Nama_Barang, Number(r.Jumlah_PO || 0).toLocaleString("id-ID") + " " + r.Satuan, r.Supplier || "-", r.Status_PO || "Diajukan"];
         }),
         pdfPhotos: [],
-        waCaption: "*REKAP PENGAJUAN PO KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " item (" + pending + " PO belum terbit)"
-      };
-    }
-
-    if (tabKey === "sarpras") {
-      const rows = viewCache.sarpras || [];
-      const rusakCnt = rows.filter(function(r) { return /rusak|mati|perlu penggantian/i.test(String(r.Kondisi || "")); }).length;
-      return {
-        title: "LAPORAN MONITORING SARPRAS & INVENTARIS GERAI",
-        subtitle: periodeLabel + " • " + kecLabel,
-        summaryBoxes: [
-          { label: "Total Catatan", val: rows.length + " Item" },
-          { label: "Rusak / Butuh Ganti", val: rusakCnt + " Item" },
-          { label: "Baik / Aktif", val: (rows.length - rusakCnt) + " Item" }
-        ],
-        headers: ["No", "Tanggal", "Gerai KDKMP", "Jenis", "Kategori", "Nama Item", "Jumlah", "Kondisi", "Keterangan"],
-        rows: rows.map(function(r, i) {
-          return [i + 1, normDate(r.Tanggal), r.Nama_KDKMP, r.Jenis || "-", r.Kategori || "-", r.Nama_Item || "-", Number(r.Jumlah || 0).toLocaleString("id-ID") + " " + (r.Satuan || "Unit"), r.Kondisi || "Baik", r.Keterangan || "-"];
-        }),
-        pdfPhotos: [],
-        waCaption: "*MONITORING SARPRAS & INVENTARIS KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " item (" + rusakCnt + " butuh penggantian)"
+        waCaption: "*REKAP PENGAJUAN PO KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " item (" + pending + " menunggu approval)"
       };
     }
 
     const rows = viewCache.rejects || [];
     const totRej = rows.reduce(function(s, r) { return s + (Number(r.Qty_Reject) || 0); }, 0);
-    const pendingRej = rows.filter(function(r) { return getRejectStatus(r) === "Belum Lapor Supplier"; }).length;
     const photos = [];
     rows.forEach(function(r, i) {
       const rawRej = getRejectPhoto(r);
@@ -1843,20 +1402,20 @@
       }
     });
     return {
-      title: "LAPORAN PRODUK REJECT & TEMBUSAN SUPPLIER",
+      title: "LAPORAN PRODUK REJECT & SELISIH PENERIMAAN",
       subtitle: periodeLabel + " • " + kecLabel,
       summaryBoxes: [
         { label: "Total Kasus", val: rows.length + " Kasus" },
         { label: "Total Qty Reject", val: totRej.toLocaleString("id-ID") + " Unit" },
-        { label: "Belum Lapor Supplier", val: pendingRej + " Kasus" }
+        { label: "Wilayah", val: kecLabel }
       ],
-      headers: ["No", "Tanggal", "Gerai KDKMP", "Produk", "Kirim", "Aktual", "Reject", "Supplier", "Keterangan", "Status Supplier"],
+      headers: ["No", "Tanggal", "Gerai KDKMP", "Produk", "Kirim", "Aktual", "Reject", "Supplier", "Keterangan", "Status"],
       rows: rows.map(function(r, i) {
         const qKirim = Number(r.Qty_Kirim || r.Qty_PO || 0);
-        return [i + 1, normDate(r.Tanggal_Kejadian), r.Nama_KDKMP, r.Nama_Barang, qKirim, Number(r.Qty_Aktual || 0), Number(r.Qty_Reject || 0) + " " + r.Satuan, r.Supplier || "-", r.Keterangan || "-", getRejectStatus(r)];
+        return [i + 1, normDate(r.Tanggal_Kejadian), r.Nama_KDKMP, r.Nama_Barang, qKirim, Number(r.Qty_Aktual || 0), Number(r.Qty_Reject || 0) + " " + r.Satuan, r.Supplier || "-", r.Keterangan || "-", r.Status_Retur || "Menunggu Verifikasi"];
       }),
       pdfPhotos: photos,
-      waCaption: "*LAPORAN PRODUK REJECT KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " kasus (" + pendingRej + " belum lapor supplier)"
+      waCaption: "*LAPORAN BARANG REJECT KDKMP CIANJUR*\n" + periodeLabel + "\nTotal: " + rows.length + " kasus (" + totRej + " unit reject)"
     };
   }
 
@@ -1879,8 +1438,8 @@
         const txt = String(cell || "-");
         let color = "#0f172a";
         let weight = "600";
-        if (/BELUM|Belum|PENDING|Menunggu|Rusak|Mati/.test(txt)) { color = "#dc2626"; weight = "800"; }
-        else if (/SUDAH|Sudah|LUNAS|LENGKAP|PO Terbit|Terverifikasi|Selesai|Baik|Aktif/.test(txt)) { color = "#059669"; weight = "800"; }
+        if (/BELUM|PENDING|Menunggu/.test(txt)) { color = "#dc2626"; weight = "800"; }
+        else if (/SUDAH|LUNAS|LENGKAP|Disetujui|DO Terbit|Sudah Input POS|Selesai|AMAN/.test(txt)) { color = "#059669"; weight = "800"; }
         return '<td style="padding:8px 10px; font-size:12px; border:1px solid #cbd5e1; color:' + color + '; font-weight:' + weight + ';">' + txt + '</td>';
       }).join("");
       return '<tr style="background:' + bg + ';">' + tds + '</tr>';
@@ -1912,8 +1471,6 @@
     document.getElementById("photoModalActions").style.display = "none";
     document.getElementById("photoModalPartSwitcher").style.display = "none";
     document.getElementById("photoModalFallbackMsg").style.display = "none";
-    const frameEl = document.getElementById("photoModalFrame");
-    if (frameEl) { frameEl.style.display = "none"; frameEl.src = ""; }
   }
 
   function selectExportPart(idx) {
@@ -1922,7 +1479,6 @@
     const item = lastExportPngParts[idx];
     lastExportPngUrl = item.url;
     lastExportPngName = item.name;
-    document.getElementById("photoModalFrame").style.display = "none";
     document.getElementById("photoModalImg").style.display = "block";
     document.getElementById("photoModalFallbackMsg").style.display = "none";
     document.getElementById("photoModalImg").src = item.url;
@@ -2001,6 +1557,7 @@
     const isReject = tabKey === "reject";
     const tglFile = document.getElementById("fltTanggal").value || "rekap";
 
+    // Batas aman 20 baris per gambar agar tinggi canvas selalu di bawah batas memori browser HP
     const CHUNK_SIZE = 20;
     const totalParts = Math.ceil(dataset.rows.length / CHUNK_SIZE);
 
@@ -2023,6 +1580,7 @@
         const partInfo = totalParts > 1 ? { part: p + 1, total: totalParts } : null;
         stage.innerHTML = buildReportCardHtml(subDataset, isReject, partInfo, validator);
 
+        // Beri jeda 1 frame agar layout browser selesai menghitung tinggi tabel sebelum dirender
         await new Promise(function(r) { requestAnimationFrame(function() { setTimeout(r, 80); }); });
 
         const cardEl = stage.firstElementChild;
@@ -2038,6 +1596,7 @@
         const fileName = "ASR_" + tabKey.toUpperCase() + "_" + tglFile + suffix + ".png";
         const dataUrl = canvas.toDataURL("image/png");
 
+        // Bebaskan memori canvas segera setelah dikonversi agar tidak crash saat >1 bagian
         canvas.width = 0;
         canvas.height = 0;
 
@@ -2120,10 +1679,10 @@
       didParseCell: function(data) {
         if (data.section === "body") {
           const val = String(data.cell.raw || "");
-          if (/BELUM|Belum|PENDING|Menunggu|Rusak|Mati/.test(val)) {
+          if (/BELUM|PENDING|Menunggu/.test(val)) {
             data.cell.styles.textColor = [220, 38, 38];
             data.cell.styles.fontStyle = "bold";
-          } else if (/SUDAH|Sudah|LUNAS|LENGKAP|PO Terbit|Terverifikasi|Selesai|Baik|Aktif/.test(val)) {
+          } else if (/SUDAH|LUNAS|LENGKAP|Disetujui|DO Terbit|Sudah Input POS|Selesai|AMAN/.test(val)) {
             data.cell.styles.textColor = [5, 150, 105];
             data.cell.styles.fontStyle = "bold";
           }
