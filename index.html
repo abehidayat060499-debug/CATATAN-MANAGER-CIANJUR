@@ -1334,10 +1334,10 @@
     const tomorrow = new Date(Date.now() + 86400000 * 2).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     document.getElementById("poTanggal").value = tomorrow;
 
-    const badge = document.getElementById("connBadge");
-    if (badge) {
-      badge.textContent = SCRIPT_URL ? "Menunggu PIN Gerai" : "Sandbox Lokal";
-      badge.className = "badge-status status-sandbox";
+    const pinBadge = document.getElementById("connBadge");
+    if (pinBadge) {
+      pinBadge.textContent = "Memverifikasi PIN...";
+      pinBadge.className = "badge-status status-sandbox";
     }
 if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
     try {
@@ -1472,6 +1472,10 @@ if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
   async function syncFromServer() {
     if (!state.profile || !state.profile.nama_kdkmp) return;
     const badge = document.getElementById("connBadge");
+    if (badge) {
+    badge.textContent = "Menghubungkan ke database...";
+    badge.className = "badge-status status-sandbox";
+    }
     try {
       const sep = SCRIPT_URL.includes("?") ? "&" : "?";
       const kdkmpParam = "&kdkmp=" + encodeURIComponent(state.profile.nama_kdkmp);
@@ -1490,7 +1494,7 @@ if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
       }
       if (data.status === "success") {
         if (badge) {
-          badge.textContent = "Terhubung Pusat ASR";
+          badge.textContent = "Terhubung ke database";
           badge.className = "badge-status status-live";
         }
         if (data.master_kdkmp && data.master_kdkmp.length) {
@@ -1795,11 +1799,17 @@ if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
     btn.textContent = "Memeriksa PIN...";
     errEl.style.display = "none";
 
-    try {
-      if (SCRIPT_URL) {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "cors",
+try {
+    if (SCRIPT_URL) {
+      const pinBadge = document.getElementById("connBadge");
+      if (pinBadge) {
+        pinBadge.textContent = "Memverifikasi PIN...";
+        pinBadge.className = "badge-status status-sandbox";
+      }
+
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
@@ -1830,6 +1840,7 @@ if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
       };
       localStorage.setItem("kdkmp_profile", JSON.stringify(state.profile));
       updateGeraiStrip();
+      document.body.classList.remove("belum-terverifikasi");
       document.getElementById("geraiModal").style.display = "none";
 
       renderMasukItemList();
