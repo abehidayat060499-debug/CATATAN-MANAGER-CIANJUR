@@ -1317,7 +1317,7 @@
     return new Date(Date.now() - daysAgo * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     const today = getTodayWib();
     const currentMonth = today.slice(0, 7);
 
@@ -1339,7 +1339,30 @@
       badge.textContent = SCRIPT_URL ? "Menunggu PIN Gerai" : "Sandbox Lokal";
       badge.className = "badge-status status-sandbox";
     }
-
+if (typeof SCRIPT_URL === "string" && SCRIPT_URL.trim()) {
+    try {
+      const sep = SCRIPT_URL.includes("?") ? "&" : "?";
+      const res = await fetch(SCRIPT_URL + sep + "_ts=" + Date.now(), {
+        method: "GET",
+        mode: "cors",
+        redirect: "follow"
+      });
+      if (res.ok) {
+        const initData = await res.json();
+        if (initData && initData.status === "success") {
+          if (Array.isArray(initData.master_kdkmp) && initData.master_kdkmp.length) {
+            state.masterKdkmp = initData.master_kdkmp;
+          }
+          if (Array.isArray(initData.master_barang) && initData.master_barang.length) {
+            state.masterBarang = initData.master_barang;
+          }
+          if (Array.isArray(initData.master_sarpras) && initData.master_sarpras.length) {
+            state.masterSarpras = initData.master_sarpras;
+          }
+        }
+      }
+    } catch (_) {}
+  }
     if (!Array.isArray(state.masterKdkmp) || state.masterKdkmp.length === 0) state.masterKdkmp = DEFAULT_KDKMP;
     if (!Array.isArray(state.masterBarang) || state.masterBarang.length === 0) state.masterBarang = DEFAULT_BARANG;
     if (!Array.isArray(state.masterSarpras) || state.masterSarpras.length === 0) state.masterSarpras = DEFAULT_SARPRAS_INVENTARIS;
